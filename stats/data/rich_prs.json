@@ -1,5 +1,87 @@
 [
   {
+    "pr_number": 8798,
+    "branch_name": "mvadari/rpc-cleanup",
+    "title": "refactor: Remove duplicated code in sign and subscribe handlers",
+    "body": "## High Level Overview of Change\n\nRemoves duplicated code from the `sign`, `sign_for`, `subscribe`, and `unsubscribe` handlers. No behavior change.\n\n## Context of Change\n\n- `doSign` and `doSignFor` each carried a copy of the same deprecation text. It is now `rpc::kSigningDeprecatedMessage`.\n- `subscribe` and `unsubscribe` read optional booleans (`both`, `both_sides`, `snapshot`, `state_now`) with `isMember` followed by `asBool`. They now use `json::Value::get` with a default, which returns the same value.\n\nTests: `xrpl.rpc.Subscribe` and `xrpl.app.MultiSign` pass. clang-tidy was not run.\n\n## API Impact\n\nNone.\n",
+    "user": "mvadari",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-11-30T20:43:13Z",
+    "merged_at": "2026-11-30T23:28:45Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8798?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-11-30T20:46:13Z"
+      }
+    ],
+    "reviews_count": 3,
+    "reviews": [
+      {
+        "user": "ripple-ai-reviewer[bot]",
+        "state": "APPROVED",
+        "body": "No issues found.\n\n<!-- review-fingerprint:649e7eefcf3cae3f -->"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues block the RPC handler deduplication.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What changed in this PR</strong></s"
+      },
+      {
+        "user": "bthomee",
+        "state": "APPROVED",
+        "body": ""
+      }
+    ]
+  },
+  {
+    "pr_number": 8799,
+    "branch_name": "mvadari/misc-cleanup",
+    "title": "refactor: Remove redundant code in LedgerToJson, Main, and ResolverAsio",
+    "body": "## High Level Overview of Change\n\nThree small cleanups with no behavior change.\n\n## Context of Change\n\n- `copyFrom` in `LedgerToJson` is only called inside `LedgerToJson.cpp`. It is now file-local and no longer declared in the header.\n- `Main.cpp` sets `config->doImport` directly from the command line flag instead of branching on it.\n- The port separator predicate in `ResolverAsio` returns the boolean expression instead of two `if` branches.\n\nTests: `xrpl.rpc.LedgerRPC` and `xrpl.rpc.LedgerData` pass. The `ResolverAsio` change was compile-checked only. clang-tidy was not run.\n\n## API Impact\n\n- [x] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n",
+    "user": "mvadari",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-11-30T20:43:19Z",
+    "merged_at": "2026-11-30T23:26:53Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8799?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `37.50000%` with `5 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8799?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_ter",
+        "created_at": "2026-11-30T20:45:59Z"
+      }
+    ],
+    "reviews_count": 7,
+    "reviews": [
+      {
+        "user": "ripple-ai-reviewer[bot]",
+        "state": "APPROVED",
+        "body": "No issues found.\n\n<!-- review-fingerprint:d680d89ac3a5f490 -->"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues are recorded for these code simplifications.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What changed in this PR</st"
+      },
+      {
+        "user": "bthomee",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8774,
     "branch_name": "doc/fix-refs",
     "title": "docs: Fix doxygen refs",
@@ -2151,90 +2233,6 @@
         "user": "godexsoft",
         "state": "APPROVED",
         "body": "Looks about right \ud83d\udc4d"
-      }
-    ]
-  },
-  {
-    "pr_number": 8601,
-    "branch_name": "pre_commit_tidy",
-    "title": "ci: Fix running pre-commit after clang-tidy",
-    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\nWe run clang-tidy in the same image, as build and this image doesn't have libatomic (and we won't have it there, because we don't want system libs in our build images).\nRunning node-based tools under pre-commit then fails, so we skip them.\nFortunately, they have nothing to do with clang-tidy changes, so they were useless even if we ran them.\n\n<!--\nPlease include a summary of the changes.\nThis may be a direct input to the release notes.\nIf too broad, please consider splitting into multiple PRs.\nIf there is a relevant task or issue, please link it here.\n-->\n\n## Context of Change\n\n<!--\nPlease include the context of a change.\nIf a bug fix, when was the bug introduced? What was the behavior?\nIf a new feature, why was this architecture chosen? What were the alternatives?\nIf a refactor, how is this better than the previous implementation?\n\nIf there is a spec or design document for this feature, please link it here.\n-->\n\n## API Impact\n\n<!--\nPlease check [x] relevant options, delete irrelevant ones.\n\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\n-->\n\n- [ ",
-    "user": "mathbunnyru",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-15T14:45:31Z",
-    "merged_at": "2026-10-15T16:43:56Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8601?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-15T14:48:36Z"
-      }
-    ],
-    "reviews_count": 2,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThe focused workflow changes address the container limitation and preserve the complete patch, with no unresolved findings.\n\n**0 open findings**\n\n"
-      },
-      {
-        "user": "godexsoft",
-        "state": "APPROVED",
-        "body": ":rage1: "
-      }
-    ]
-  },
-  {
-    "pr_number": 8597,
-    "branch_name": "update-sig-price",
-    "title": "fix: Change check_sig gas cost back to 35000",
-    "body": "`check_sig` was charged 300 gas, far below its measured cost. The host-function cost table used by the redesigned Rust code came from the old `wasmi-host-functions` branch, which had the wrong price for `check_sig`; the correct value (35000) lived on a different branch, so it was missed when the table was ported. ",
-    "user": "pwang200",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-14T23:28:20Z",
-    "merged_at": "2026-10-15T16:09:56Z",
-    "labels": [],
-    "comments_count": 4,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8597?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-14T23:31:15Z"
-      },
-      {
-        "user": "kuznetsss",
-        "body": "@pwang200, did you verify the cost with benchmarks?",
-        "created_at": "2026-10-15T10:33:56Z"
-      },
-      {
-        "user": "pwang200",
-        "body": "@kuznetsss, the cost was measured when all the other host functions were measured last year. As the PR description tried to explain, the `check_sig` cost was in the wrong branch (i.e. it should be in the old `wasmi-host-functions`, but somehow was put in the old `smart-escrow` branch), and hence missed by the redesign. This PR simply fix that. No new measurement. ",
-        "created_at": "2026-10-15T15:20:42Z"
-      },
-      {
-        "user": "mvadari",
-        "body": "@kuznetsss for some additional context, Orion flagged this as a bug, so we just want to fix it to be in line with the correct gas amount (at least magnitudinally correct), and we can adjust it further later.",
-        "created_at": "2026-10-15T15:23:44Z"
-      }
-    ],
-    "reviews_count": 2,
-    "reviews": [
-      {
-        "user": "mvadari",
-        "state": "APPROVED",
-        "body": ""
-      },
-      {
-        "user": "kuznetsss",
-        "state": "APPROVED",
-        "body": ""
       }
     ]
   }
