@@ -1,5 +1,147 @@
 [
   {
+    "pr_number": 8292,
+    "branch_name": "revert-account-reserve-change",
+    "title": "fix: Rollback accountReserve and ownerReserve default settings to prior values",
+    "body": "<!--\r\nThis PR template helps you write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR. This avoids redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n\r\nThese values seemed to be inadvertently changed during a clang-tidy PR.\r\n\r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting into multiple PRs.\r\nIf there is a relevant task or issue, please link it here.\r\n-->\r\n\r\n## Context of Change\r\n\r\n<!--\r\nPlease include the context of a change.\r\nIf a bug fix, when was the bug introduced? What was the behavior?\r\nIf a new feature, why was this architecture chosen? What were the alternatives?\r\nIf a refactor, how is this better than the previous implementation?\r\n\r\nIf there is a spec or design document for this feature, please link it here.\r\n-->\r\n\r\n## API Impact\r\n\r\n<!--\r\nPlease check [x] relevant options, delete irrelevant ones.\r\n\r\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\r\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\r\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\r\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\r\n-->\r\n\r\n- [ ] Public API: New feature (new methods and/or new fields)\r\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\r\n- [ ] `libxrpl` change (any change that may affect `libxrpl` or",
+    "user": "TimothyBanks",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-09-25T00:58:07Z",
+    "merged_at": "2026-12-01T22:56:29Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8292?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-09-25T01:00:23Z"
+      }
+    ],
+    "reviews_count": 11,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n## Copilot review overview\n\n### \ud83d\udd35 Needs a closer look\n\nAdd explicit regression assertions for the restored reserve defaults.\n\n**Review effort:** Lite  \n**Findings:** None\n\n<d"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n## Copilot review overview\n\n### \ud83d\udfe2 Approval recommended\n\nNo unresolved review issues were identified.\n\n**Review effort:** Lite  \n**Findings:** None"
+      },
+      {
+        "user": "pwang200",
+        "state": "DISMISSED",
+        "body": ""
+      }
+    ]
+  },
+  {
+    "pr_number": 6956,
+    "branch_name": "chore/removes_sahyadri.isrdc.in_as_hub",
+    "title": "chore: Remove sahyadri.isrdc.in as proposed hub",
+    "body": "## High Level Overview of Change\r\n\r\nRemoves `sahyadri.isrdc.in` from the bootstrapping hubs in both the configuration example and the code (OverlayImpl).\r\n\r\n### Context of Change\r\n\r\n`sahyadri.isrdc.in` has not performed great over the last 6 months (4% uptime) and 0% in the last 3 months.\r\nProposal to remove them from configuration examples and code.\r\n\r\n### API Impact\r\n\r\nNone\r\n\r\n",
+    "user": "elmurci",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-04-16T08:23:50Z",
+    "merged_at": "2026-12-01T22:56:29Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 7,
+    "comments": [
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-04-21T15:59:11Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-04-21T16:19:33Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-10-14T21:42:45Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-10-15T07:12:02Z"
+      },
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/6956?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-11-09T15:08:12Z"
+      }
+    ],
+    "reviews_count": 6,
+    "reviews": [
+      {
+        "user": "Tokeiito",
+        "state": "APPROVED",
+        "body": "Looks correct."
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "## Pull request overview\n\nRemoves the `sahyadri.isrdc.in` bootstrap hub from both the in-code default bootstrap list and the public example configuration, aligning defaults with current operational re"
+      },
+      {
+        "user": "mvadari",
+        "state": "CHANGES_REQUESTED",
+        "body": ""
+      }
+    ]
+  },
+  {
+    "pr_number": 8801,
+    "branch_name": "bthomee/codeowners-levelization-results",
+    "title": "chore: Exclude levelization results from CI tooling code ownership",
+    "body": "## High Level Overview of Change\n\nThis change adds a `CODEOWNERS` rule without owners for `/.github/scripts/levelization/results/`. Changes to the levelization results no longer request a review from `@XRPLF/ci-tooling`.\n\nThe rule for `/docs/cpp/` also gets a blank line before it and its own descriptive comment.\n\n## Context of Change\n\nThe levelization results (`loops.txt` and `ordering.txt`) are generated files that change together with the source code. They are in `/.github/`, so each PR that changes the include graph requested a review from the CI tooling team. That team does not need to review these files.\n\nIn `CODEOWNERS`, the last pattern that matches a file takes precedence, and a pattern without owners removes the ownership. The new rule therefore comes after the `/.github/` rule.\n\n## API Impact\n\nNone.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)",
+    "user": "bthomee",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-01T15:03:42Z",
+    "merged_at": "2026-12-01T16:19:10Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8801?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-01T15:06:45Z"
+      }
+    ],
+    "reviews_count": 3,
+    "reviews": [
+      {
+        "user": "ripple-ai-reviewer[bot]",
+        "state": "APPROVED",
+        "body": "No issues found.\n\n<!-- review-fingerprint:7ebec52b7bb8a0f8 -->"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues are recorded for the CODEOWNERS update excluding generated levelization results from CI tooling ownership.\n\n**No open issu"
+      },
+      {
+        "user": "mathbunnyru",
+        "state": "APPROVED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8798,
     "branch_name": "mvadari/rpc-cleanup",
     "title": "refactor: Remove duplicated code in sign and subscribe handlers",
@@ -2086,153 +2228,6 @@
         "user": "oleks-rip",
         "state": "COMMENTED",
         "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8331,
-    "branch_name": "sponsor_check_sign",
-    "title": "test: Sponsor checkSign additional tests",
-    "body": "Add more tests for sponsor + different signatures combination\r\n\r\n",
-    "user": "oleks-rip",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-09-29T18:10:19Z",
-    "merged_at": "2026-10-15T18:42:50Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 3,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8331?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-09-29T18:12:27Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-06T20:39:22Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-08T20:10:58Z"
-      }
-    ],
-    "reviews_count": 7,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n## Copilot review overview\n\n### \ud83d\udfe2 Approval recommended\n\nThe added tests correctly exercise the expected sponsor authorization outcomes.\n\n**Review effort:** Balanced  \n**Findi"
-      },
-      {
-        "user": "PeterChen13579",
-        "state": "COMMENTED",
-        "body": "LGTM, but let's first fix the merge conflict before I approve"
-      },
-      {
-        "user": "PeterChen13579",
-        "state": "APPROVED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8271,
-    "branch_name": "tapanito/sav-fixed-precision-loanpay",
-    "title": "feat: Book FixedPrecision LoanPay and LoanManage",
-    "body": "## Stack\n\nPart 5 of 5 in the FixedPrecision Vault stack. This PR now also includes the LoanManage stage (#8461), which was merged into this branch.\n\n1. #8257 Vault grid and balance helpers\n2. #8460 Vault transactors and invariants\n3. #8258 LoanBroker cover\n4. #8260 LoanSet\n5. #8271 LoanPay and LoanManage (this PR)\n\nBased on: develop. Next: none (last PR).\n\n## Changes\n\n### LoanPay\n\n- LoanPay on a FixedPrecision Vault credits `floor16(AssetsAvailable + principal + interest) - AssetsAvailable`, reduces `AssetsDeployed` by the principal paid and `YieldUnrealized` by the scheduled interest, through `adjustVaultBalances`. A broker fee redirected to cover is floored on the cover grid.\n- A terminal payment whose Vault credit is zero closes the Loan and forgives the sub-unit remainder. If the fee is zero or goes to an owner who is also the borrower, nothing moves; otherwise the fee is sent and each trust line rounds its own side. A non-terminal zero-credit payment returns `tecPRECISION_LOSS`.\n- Late interest can coarsen a FixedPrecision Vault; tests cover payments, withdrawals and clawbacks on coarsened Vaults.\n- Legacy and CashBasis LoanPay are unchanged.\n- The temporary LoanPay guard is removed.\n\n### LoanManage\n\n- Default on a FixedPrecision Vault takes the exact first-loss cover (capped at `CoverAvailable`), floors `AssetsAvailable + cover` on the Vault's grid, and credits that amount to the Vault. The broker's `CoverAvailable` drops by the same amount and rounds to nearest on its own grid, as the broker's trust line does, so the two balances can round differently. A cover below one unit of the Vault's grid is forgiven. The default also removes the Loan's principal, scheduled interest and impairment, through `adjustVaultBalances`.\n- Impair and unimpair move `LossUnrealized` by exactly the Loan's principal; impairing beyond `AssetsDeployed` returns `tecLIMIT_EXCEEDED`.\n- Legacy and CashBasis LoanManage are unchanged.\n- Removes the temporary LoanManage guard and the tempora",
-    "user": "Tapanito",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-09-23T08:27:57Z",
-    "merged_at": "2026-10-15T18:35:54Z",
-    "labels": [
-      "Ready to merge",
-      "feature: LP1.2"
-    ],
-    "comments_count": 7,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8271?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `97.50000%` with `4 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8271?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_ter",
-        "created_at": "2026-09-23T08:30:22Z"
-      },
-      {
-        "user": "Tapanito",
-        "body": "@xrplf-bot",
-        "created_at": "2026-10-01T14:55:10Z"
-      },
-      {
-        "user": "Tapanito",
-        "body": "@xrplf-bot ",
-        "created_at": "2026-10-02T13:12:41Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-12T08:34:56Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-12T11:30:29Z"
-      }
-    ],
-    "reviews_count": 30,
-    "reviews": [
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "The FixedPrecision LoanPay changes are internally consistent with the PR description: vault credit is floored at the posterior live exponent of AssetsTotal+interestPaid, AssetsTotal is re-derived and "
-      },
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "The core rounding logic in fixed_precision::loanPaymentDeltas and roundToPosteriorAvailableScale/posteriorScale looks correct and well-tested (verified the flooring behavior against the new unit test "
-      },
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "The core change wires FixedPrecision LoanPay to record interest into AssetsTotal first and decrement YieldUnrealized by the scheduled portion only, which matches the MR description and is well covered"
-      }
-    ]
-  },
-  {
-    "pr_number": 8588,
-    "branch_name": "clarify_requirements",
-    "title": "docs: Clarify OS and toolchain requirements",
-    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\n\nDocuments which platforms are supported for building/testing and for running `xrpld`, in one place each:\n\n- `docs/build/environment.md`: new \"Supported development platforms\" section: Linux via the Nix dev shell, macOS 15+ via Nix or system Apple Clang, Windows best effort.\n- `docs/install.md`: new \"Requirements\" section: Linux only for running; any x86-64 distro with APT/DNF and glibc \u2265 2.31 should work; lists the distros CI tests packages on.\n- `BUILD.md`: replaces the outdated \"Operating Systems\" section with short pointers to both.\n\nAlso removes stale or duplicated content: hardcoded minimum tool versions (pointing to `nix/check-tools/` instead), outdated Xcode 16.2 pinning steps, the duplicate clang-tidy section, and repeated bullets in `nix.md`.\n\n<!--\nPlease include a summary of the changes.\nThis may be a direct input to the release notes.\nIf too broad, please consider splitting into multiple PRs.\nIf there is a relevant task or issue, please link it here.\n-->\n\n## Context of Change\n\n<!--\nPlease include the context of a change.\nIf a bug fix, when was the bug introduced? What was the behavior?\nIf a new feature, why was this architecture chosen? What were the alternatives?\nIf a refactor, how is this better than the previous implementation?\n\nIf there is a spec or design document for this feature, please link it here.\n-->\n\n## API Impact\n\n<!--\nPlease check [x] relevant options,",
-    "user": "mathbunnyru",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-14T17:05:37Z",
-    "merged_at": "2026-10-15T18:30:31Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8588?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-15T16:19:00Z"
-      }
-    ],
-    "reviews_count": 2,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThe documentation-only changes align with repository configuration and CI coverage, with no blocking issues identified.\n\n**0 open findings**\n\n<det"
-      },
-      {
-        "user": "godexsoft",
-        "state": "APPROVED",
-        "body": "Looks about right \ud83d\udc4d"
       }
     ]
   }
