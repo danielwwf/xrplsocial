@@ -1,5 +1,46 @@
 [
   {
+    "pr_number": 8818,
+    "branch_name": "update_nix_images",
+    "title": "build: Update flake.lock & cacert; pin libcxx; fix ccache",
+    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\n- Update flake.lock (nixpkgs and rust-overlay) to December 1\n- Remove the eMudhra cacert patch, since Nix now ships the fix (3.131.1)\n- Replace our run-clang-tidy wrapper with the one Nix now ships\n- Keep the macOS Nix clang on libc++ 21 (macOS 26.5 SDK) until we move to Boost 1.92\n- Set `CCACHE_COMPILERCHECK=content` in CI so a changed Nix compiler wrapper invalidates the cache\n\n<!--\nPlease include a summary of the changes.\nThis may be a direct input to the release notes.\nIf too broad, please consider splitting into multiple PRs.\nIf there is a relevant task or issue, please link it here.\n-->\n\n## Context of Change\n\nThe nixpkgs bump also moves the darwin libc++ to 22 (macOS 27 SDK). libc++ 22 changed `std::set::lower_bound`/`upper_bound` in a way that breaks Boost.ICL before 1.92 (boostorg/icl#51), which `RangeSet` is built on, so `RangeSet.prev_missing` failed on `macos-arm64-release-nix`. Boost 1.92.0 has the fix (boostorg/icl#54) but isn't on Conan yet.\n\nUntil then, the Nix clang on macOS uses the libc++ 21 headers from the 26.5 SDK, the same libc++ as the previous pin. Linux derivations are unchanged.\n\nccache's default `compiler_check=mtime` can't tell Nix compiler wrappers apart: every store file has mtime 1, and the wrappers differ only in store hashes of equal length. So CI kept serving objects built against libc++ 22 after the switch (987/989 direct hits). Hashing the wr",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-03T11:03:56Z",
+    "merged_at": "2026-12-03T21:51:06Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8818?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-03T11:07:12Z"
+      }
+    ],
+    "reviews_count": 8,
+    "reviews": [
+      {
+        "user": "bthomee",
+        "state": "APPROVED",
+        "body": ""
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nRemoving the explicit CA blacklist relies on an upstream bundle that could not be independently inspected, so the newly pinned bundle\u2019s image-gatin"
+      },
+      {
+        "user": "kuznetsss",
+        "state": "APPROVED",
+        "body": "LGTM\nMaybe change the title because the PR does much more than updating cacert"
+      }
+    ]
+  },
+  {
     "pr_number": 8292,
     "branch_name": "revert-account-reserve-change",
     "title": "fix: Rollback accountReserve and ownerReserve default settings to prior values",
@@ -2118,116 +2159,6 @@
         "user": "copilot-pull-request-reviewer[bot]",
         "state": "COMMENTED",
         "body": "### \ud83d\udd35 Needs a closer look\n\nLarge refactor in core transaction-queue application logic warrants careful human validation to ensure no subtle behavioral or concurrency regressions.\n\n<details>\n<summary>P"
-      }
-    ]
-  },
-  {
-    "pr_number": 8533,
-    "branch_name": "AddZeroCredential",
-    "title": "fix: Reject a zero credential ID in deposit_authorized",
-    "body": "<!--\r\nThis PR template helps you write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR. This avoids redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n`deposit_authorized` lets a caller pass a list of credential IDs. If one of those IDs is all zeros (the string \"0\", or 64 zero characters), the server used to pass it straight to a ledger lookup that is not supposed to ever be asked for a zero key. \r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting into multiple PRs.\r\nIf there is a relevant task or issue, please link it here.\r\n-->\r\n\r\n## Context of Change\r\n\r\n<!--\r\nPlease include the context of a change.\r\nIf a bug fix, when was the bug introduced? What was the behavior?\r\nIf a new feature, why was this architecture chosen? What were the alternatives?\r\nIf a refactor, how is this better than the previous implementation?\r\n\r\nIf there is a spec or design document for this feature, please link it here.\r\n-->\r\n\r\n## API Impact\r\n\r\n<!--\r\nPlease check [x] relevant options, delete irrelevant ones.\r\n\r\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\r\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\r\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\r\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\r\n-->\r\n\r\n- [ ] Public API: New feature (new methods and/or new fiel",
-    "user": "PeterChen13579",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-07T21:32:23Z",
-    "merged_at": "2026-10-15T18:52:51Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 3,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8533?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-07T21:34:55Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-14T10:57:35Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-14T17:10:37Z"
-      }
-    ],
-    "reviews_count": 4,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThe guard correctly prevents the invalid lookup and is covered by focused regression tests.\n\n**0 open findings**\n\n<details>\n<summary><strong>What "
-      },
-      {
-        "user": "Kassaking7",
-        "state": "APPROVED",
-        "body": ""
-      },
-      {
-        "user": "oleks-rip",
-        "state": "APPROVED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8325,
-    "branch_name": "initial_IEK",
-    "title": "feat: Add IssuerMirrorEncryptionKey and InitialIssuerEncryptionKey",
-    "body": "## High Level Overview of Change\r\nAdded support for IssuerMirrorEncryptionKey and InitialIssuerEncryptionKey, and unit tests.\r\n\r\n\r\n",
-    "user": "oleks-rip",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-09-28T19:34:50Z",
-    "merged_at": "2026-10-15T18:52:09Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 7,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8325?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-09-28T19:37:40Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-02T23:42:16Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-05T22:08:17Z"
-      },
-      {
-        "user": "oleks-rip",
-        "body": "> Looks good on my side once you fix the rest of the comments. Please also remove \"invariant checks\" in the PR description as we are going to add it later\r\n\r\ndescription fixed",
-        "created_at": "2026-10-08T19:52:49Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-09T16:59:17Z"
-      }
-    ],
-    "reviews_count": 30,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "Copilot encountered an error and was unable to review this pull request. You can try again by re-requesting a review."
-      },
-      {
-        "user": "PeterChen13579",
-        "state": "CHANGES_REQUESTED",
-        "body": ""
-      },
-      {
-        "user": "oleks-rip",
-        "state": "COMMENTED",
-        "body": ""
       }
     ]
   }
