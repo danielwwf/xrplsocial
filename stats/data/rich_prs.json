@@ -1,5 +1,46 @@
 [
   {
+    "pr_number": 8833,
+    "branch_name": "simplify_generate_matrix",
+    "title": "refactor: Simplify generate matrix",
+    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\n- Simplify `build_pkg.py`: merge `check_sanitizers()` and `without_sanitizer_metadata()` into one `strip_sanitizers()`, and make `SANITIZER_VARIANTS` a variant \u2192 reported-name map\n- Merge the identical ASan and UBSan package configs in `linux.json` into one config with both sanitizers\n- Replace `image_tag` in `linux.json` with an `image` map of full `build` and `package` image names, using a `{distro}` placeholder\n- Drop `type` and `image` from `package` maps: the distro picks the format and packaging image (`debian` \u2192 DEB, `rhel` \u2192 RPM), and packaging any other distro is rejected\n- Group the `package` checks in `LinuxConfig.__post_init__` under one early return\n- Fix `_read_events` on Python 3.11, where `str in Event` raises `TypeError` (this was the mypy error)\n- `check-tools.yml`: read the full nix image from `linux.json`, and fail the step if `jq` fails\n- Update the tests, `package/README.md` and `nix/check-tools/README.md` to match\n\n<!--\nPlease include a summary of the changes.\nThis may be a direct input to the release notes.\nIf too broad, please consider splitting into multiple PRs.\nIf there is a relevant task or issue, please link it here.\n-->\n\n## Context of Change\n\n<!--\nPlease include the context of a change.\nIf a bug fix, when was the bug introduced? What was the behavior?\nIf a new feature, why was this architecture chosen? What were the alternatives?\nIf a refactor, ho",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-04T19:59:36Z",
+    "merged_at": "2026-12-04T22:56:11Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8833?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-04T20:02:53Z"
+      }
+    ],
+    "reviews_count": 5,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues are recorded for the Linux CI matrix and packaging simplification.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What "
+      },
+      {
+        "user": "bthomee",
+        "state": "COMMENTED",
+        "body": ""
+      },
+      {
+        "user": "mathbunnyru",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8832,
     "branch_name": "staging/3.5.x",
     "title": "release: Publish 3.5.0 [DO NOT MERGE]",
@@ -1940,224 +1981,6 @@
       },
       {
         "user": "shawnxie999",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8615,
-    "branch_name": "fix_branches",
-    "title": "ci: Fix release/staging branches running conditions",
-    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\n- `staging/*` branch was missed in a couple of places\n- `release/*` was written too loosely\n- minor comment updates\n\n<!--\nPlease include a summary of the changes.\nThis may be a direct input to the release notes.\nIf too broad, please consider splitting into multiple PRs.\nIf there is a relevant task or issue, please link it here.\n-->\n\n## Context of Change\n\n<!--\nPlease include the context of a change.\nIf a bug fix, when was the bug introduced? What was the behavior?\nIf a new feature, why was this architecture chosen? What were the alternatives?\nIf a refactor, how is this better than the previous implementation?\n\nIf there is a spec or design document for this feature, please link it here.\n-->\n\n## API Impact\n\n<!--\nPlease check [x] relevant options, delete irrelevant ones.\n\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\n-->\n\n- [ ] Public API: New feature (new methods and/or new fields)\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\n- [ ] `libxrpl` change (any change that may affect `libxrpl` or d",
-    "user": "mathbunnyru",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-16T16:21:48Z",
-    "merged_at": "2026-10-16T17:41:42Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8615?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-16T16:24:02Z"
-      }
-    ],
-    "reviews_count": 2,
-    "reviews": [
-      {
-        "user": "godexsoft",
-        "state": "APPROVED",
-        "body": ":rage1: "
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThe focused condition changes match the intended branch conventions, with no unresolved findings.\n\n**0 open findings**\n\n<details>\n<summary><strong"
-      }
-    ]
-  },
-  {
-    "pr_number": 8550,
-    "branch_name": "number-crunch",
-    "title": "refactor: Optimize the binary layout of Number",
-    "body": "By moving `negative_` after `mantissa_` and `exponent_`, we can sneak\n`negative_` into the previously unused (and unavoidable) tail padding\nwhile also eliminating the need for 7 padding bytes to properly align\n`mantissa_`.\n    \nNet result: `Number` shrinks from 24 to 16 bytes. There no functional\nchanges, just pure memory-saving goodness.\n",
-    "user": "nbougalis",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-09T17:37:07Z",
-    "merged_at": "2026-10-16T16:18:59Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 4,
-    "comments": [
-      {
-        "user": "nbougalis",
-        "body": "Hi @xrplf-bot. I'd like a review.",
-        "created_at": "2026-10-09T17:37:22Z"
-      },
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8550?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-09T17:42:55Z"
-      },
-      {
-        "user": "mvadari",
-        "body": "/xrplf-ai-review\r\n(I think this is the right command)",
-        "created_at": "2026-10-09T20:12:47Z"
-      },
-      {
-        "user": "mvadari",
-        "body": "/ai-review",
-        "created_at": "2026-10-09T20:41:00Z"
-      }
-    ],
-    "reviews_count": 6,
-    "reviews": [
-      {
-        "user": "gregtatcam",
-        "state": "APPROVED",
-        "body": "LGTM\n\nNit: add `static_assert(sizeof(Number) == 16);` after the class. Otherwise a later edit that adds a member or reorders the fields could quietly bring back the padding."
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe intended 16-byte layout needs a compile-time size assertion to prevent regressions.\n\n<details open>\n<summary><strong>1 open finding</strong></s"
-      },
-      {
-        "user": "ximinez",
-        "state": "CHANGES_REQUESTED",
-        "body": "I agree with Copilot. Add a static_assert\n\nAs an aside, I had been working on #6275 to use a signed mantissa, getting rid of the `negative_` flag entirely, making some of the math simpler, but it's be"
-      }
-    ]
-  },
-  {
-    "pr_number": 8566,
-    "branch_name": "2275-Generate_cpp_code_from_host_functions_crate",
-    "title": "refactor: Generate enums and constants for c++ side",
-    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\nAvoid duplication of enums and constants between Rust and C++ code by generating include file from the Rust code using  [cbindgen](https://github.com/mozilla/cbindgen).\n\n<!--\nPlease include a summary of the changes.\nThis may be a direct input to the release notes.\nIf too broad, please consider splitting into multiple PRs.\nIf there is a relevant task or issue, please link it here.\n-->\n\n## Context of Change\n\n<!--\nPlease include the context of a change.\nIf a bug fix, when was the bug introduced? What was the behavior?\nIf a new feature, why was this architecture chosen? What were the alternatives?\nIf a refactor, how is this better than the previous implementation?\n\nIf there is a spec or design document for this feature, please link it here.\n-->\n\n## API Impact\n\n<!--\nPlease check [x] relevant options, delete irrelevant ones.\n\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\n-->\n\n- [ ] Public API: New feature (new methods and/or new fields)\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\n- [ ] `libxr",
-    "user": "kuznetsss",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-12T15:00:37Z",
-    "merged_at": "2026-10-16T15:09:40Z",
-    "labels": [],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8566?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-12T15:03:33Z"
-      }
-    ],
-    "reviews_count": 4,
-    "reviews": [
-      {
-        "user": "TimothyBanks",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "TimothyBanks",
-        "state": "DISMISSED",
-        "body": ""
-      },
-      {
-        "user": "kuznetsss",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8608,
-    "branch_name": "se-amendment-name-fix",
-    "title": "fix: Resolve amendment_enabled names through the feature registry",
-    "body": "## High Level Overview of Change\r\n\r\nThe `amendment_enabled` host function now resolves an amendment name with `getRegisteredFeature` (the compiled-in feature list) instead of `AmendmentTable::find`. Unknown names return 0. Whether the amendment is enabled still comes from the ledger's rules. The 32-byte id form is unchanged.\r\n\r\n## Context of Change\r\n\r\n`AmendmentTable` names are node-local. Two validators with the same ledger could therefore give a contract different answers for `amendment_enabled(\"X\")` and compute different results for the same transaction.\r\n\r\nThe compiled-in feature list is the same on every node running the same binary, and a node whose binary does not know an enabled amendment is amendment-blocked, so all validating nodes agree.\r\n\r\n## Test Plan\r\n\r\nAdded a case to `AmendmentTable_test`. A `[veto_amendments]` line gives TokenEscrow the misspelled name \"TokenEscr\", which renames it in the node's real AmendmentTable. The host function must still answer by the compiled-in name: \"TokenEscrow\" reads 1 (enabled on the ledger) and \"TokenEscr\" reads 0. Without the fix, both answers are reversed.\r\n",
-    "user": "pwang200",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-15T21:48:44Z",
-    "merged_at": "2026-10-16T15:01:53Z",
-    "labels": [],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8608?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-15T21:51:49Z"
-      }
-    ],
-    "reviews_count": 1,
-    "reviews": [
-      {
-        "user": "kuznetsss",
-        "state": "APPROVED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8573,
-    "branch_name": "refactor/rpc-spec-handlers-D",
-    "title": "refactor: Migrate handlers to rpc-spec (D)",
-    "body": "## High Level Overview of Change\n\nMigrates three account handlers, `account_info`, `account_lines` and `account_channels`, onto the shared `xrpl-rpc-spec` library (0.1.25), following #8561.\n\n## Context of Change\n\nPart of the rpc-spec migration; follows #8561.\n\n- **Handlers:** each one becomes a class with `Input`/`Output`, `process()` and `writeResult()`, dispatched through `handle<XHandler>`. The spec now parses `account`/`ident`, `peer`, `destination_account`, `ignore_default`, `queue`, `limit` and `marker`, so the hand-written field checks are gone. `doAccountInfo`, `doAccountLines` and `doAccountChannels` are deleted.\n- **`account_info`:** `ident` is read only when `account` is absent. A malformed account is still reported after the ledger lookup, with the ledger fields. The API v2 check that `signer_lists` is a bool stays in the handler, after the account is found, so its error still carries `account_data`.\n- **`account_lines`:** a malformed `account` or `peer` is still reported after the ledger lookup, with the ledger fields. An empty `peer` still means no filter.\n- **`account_channels`:** an empty `destination_account` still means no filter.\n- **`limit` / `marker`:** handled as in #8561. The handler clamps `limit` for non-unlimited roles. `account_lines` and `account_channels` now use the shared `parseAccountMarker()`.\n- **CMake:** the three handlers are added to `rpcspec_generate_instantiations`.\n- **Tests:** error cases now check `error_code`. The API v2 non-bool `signer_lists` case in `AccountInfo_test` sent invalid JSON and never reached the handler; it now does.\n\n## API Impact\n\nNo change to successful responses, or to any request with a single problem. A request with more than one problem may now report a different one (`API-CHANGELOG.md`):\n\n- An invalid `ledger_hash`/`ledger_index` is reported before a missing or invalid `account` (or `ident`).\n- An invalid `limit` or `marker`, or for `account_lines` a non-string `peer`, is reported before `lgrNotFound`",
-    "user": "godexsoft",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-13T16:11:14Z",
-    "merged_at": "2026-10-16T14:39:17Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 5,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8573?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `94.11765%` with `16 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8573?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_te",
-        "created_at": "2026-10-13T16:16:18Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-14T10:57:59Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-14T12:33:12Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-15T19:09:10Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-16T12:36:47Z"
-      }
-    ],
-    "reviews_count": 9,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nThe broad externally visible RPC migration and nuanced compatibility requirements warrant final human validation.\n\n**0 open findings**\n\n<details>\n<"
-      },
-      {
-        "user": "mathbunnyru",
-        "state": "CHANGES_REQUESTED",
-        "body": ""
-      },
-      {
-        "user": "godexsoft",
         "state": "COMMENTED",
         "body": ""
       }
