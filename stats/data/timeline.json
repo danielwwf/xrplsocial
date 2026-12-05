@@ -1,5 +1,75 @@
 [
   {
+    "hash": "45c3b335",
+    "author": "Denis Angell",
+    "branch": "dangell7/validator-keys",
+    "date": "2026-12-05T20:03:11+00:00",
+    "message": "fix: create a key file's directory with its final mode"
+  },
+  {
+    "hash": "3a8ee54b",
+    "author": "Mayukha Vadari",
+    "branch": "mvadari/persistent-deletes-tx-independent",
+    "date": "2026-12-05T18:17:51+00:00",
+    "message": "fix: Include the headers that isLiveOffer uses"
+  },
+  {
+    "hash": "a297a30d",
+    "author": "Mayukha Vadari",
+    "branch": "mvadari/persistent-deletes-tx-independent",
+    "date": "2026-12-05T18:15:22+00:00",
+    "message": "Merge branch 'mvadari/persistent-deletes' into mvadari/persistent-deletes-tx-independent"
+  },
+  {
+    "hash": "5fba9636",
+    "author": "Mayukha Vadari",
+    "branch": "mvadari/persistent-deletes",
+    "date": "2026-12-05T18:14:25+00:00",
+    "message": "test: Include <set> in Flow_test"
+  },
+  {
+    "hash": "5fba9636",
+    "author": "Mayukha Vadari",
+    "branch": "mvadari/persistent-deletes-tx-independent",
+    "date": "2026-12-05T18:14:25+00:00",
+    "message": "test: Include <set> in Flow_test"
+  },
+  {
+    "hash": "f5402968",
+    "author": "Denis Angell",
+    "branch": "dangell7/validator-keys",
+    "date": "2026-12-05T15:18:10+00:00",
+    "message": "refactor: pass the Slice of masterSign by value"
+  },
+  {
+    "hash": "416baabe",
+    "author": "Denis Angell",
+    "branch": "dangell7/validator-keys",
+    "date": "2026-12-05T14:15:42+00:00",
+    "message": "test: cover a failed rename of a written file"
+  },
+  {
+    "hash": "b562b946",
+    "author": "Denis Angell",
+    "branch": "dangell7/validator-keys",
+    "date": "2026-12-05T14:12:37+00:00",
+    "message": "fix: clear the clang-tidy findings of CI in validator-keys"
+  },
+  {
+    "hash": "7390e59b",
+    "author": "Denis Angell",
+    "branch": "dangell7/validator-keys",
+    "date": "2026-12-05T13:48:31+00:00",
+    "message": "fix: refuse a directory at an output path before the key file changes"
+  },
+  {
+    "hash": "996f5e67",
+    "author": "Bart",
+    "branch": "bthomee/sanitizer-package-options",
+    "date": "2026-12-05T11:19:27+00:00",
+    "message": "ci: Export the sanitizer files and fail the install test on a crash"
+  },
+  {
     "hash": "996f5e67",
     "author": "Bart",
     "branch": "bthomee/sanitizer-package-options",
@@ -511,14 +581,14 @@
     "message": "refactor: Simplify generate matrix (#8833)"
   },
   {
-    "hash": "0f3102e7",
+    "hash": "97fd5d62",
     "author": "Denis Angell",
     "branch": "alphanet",
     "date": "2026-12-04T22:19:52+00:00",
     "message": "fix: smart contracts with p256, firewall, amm curves and quantum: restore their AccountDelete deleters"
   },
   {
-    "hash": "97fd5d62",
+    "hash": "0f3102e7",
     "author": "Denis Angell",
     "branch": "alphanet",
     "date": "2026-12-04T22:19:52+00:00",
@@ -539,13 +609,6 @@
     "message": "test: Use std::ranges::all_of in runBounded"
   },
   {
-    "hash": "77e5ded3",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T22:03:50+00:00",
-    "message": "fix: token escrow v1.1 with develop: keep an LP token escrow out of the AMM account's directory"
-  },
-  {
     "hash": "9a5325ca",
     "author": "Denis Angell",
     "branch": "alphanet",
@@ -553,25 +616,11 @@
     "message": "fix: token escrow v1.1 with develop: keep an LP token escrow out of the AMM account's directory"
   },
   {
-    "hash": "e4adad3e",
+    "hash": "77e5ded3",
     "author": "Denis Angell",
     "branch": "alphanet",
-    "date": "2026-12-04T22:01:50+00:00",
-    "message": "test: loan collateral with vault accrual: keep the CashBasis default case on cash accounting"
-  },
-  {
-    "hash": "a8fb3d7d",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T22:01:50+00:00",
-    "message": "test: account leasing with develop: size the reserve tests to the 1 XRP default"
-  },
-  {
-    "hash": "9f3ea574",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T22:01:50+00:00",
-    "message": "fix: account leasing with smart contracts: restore the Sponsorship deleter in DeleteUtils"
+    "date": "2026-12-04T22:03:50+00:00",
+    "message": "fix: token escrow v1.1 with develop: keep an LP token escrow out of the AMM account's directory"
   },
   {
     "hash": "dc71fef0",
@@ -595,11 +644,25 @@
     "message": "fix: account leasing with smart contracts: restore the Sponsorship deleter in DeleteUtils"
   },
   {
-    "hash": "ac626be6",
+    "hash": "e4adad3e",
     "author": "Denis Angell",
     "branch": "alphanet",
-    "date": "2026-12-04T21:54:38+00:00",
-    "message": "fix: structured credit with loan collateral: refuse LoanTransfer of a secured Loan"
+    "date": "2026-12-04T22:01:50+00:00",
+    "message": "test: loan collateral with vault accrual: keep the CashBasis default case on cash accounting"
+  },
+  {
+    "hash": "a8fb3d7d",
+    "author": "Denis Angell",
+    "branch": "alphanet",
+    "date": "2026-12-04T22:01:50+00:00",
+    "message": "test: account leasing with develop: size the reserve tests to the 1 XRP default"
+  },
+  {
+    "hash": "9f3ea574",
+    "author": "Denis Angell",
+    "branch": "alphanet",
+    "date": "2026-12-04T22:01:50+00:00",
+    "message": "fix: account leasing with smart contracts: restore the Sponsorship deleter in DeleteUtils"
   },
   {
     "hash": "a0919f9d",
@@ -609,11 +672,11 @@
     "message": "fix: structured credit with loan collateral: refuse LoanTransfer of a secured Loan"
   },
   {
-    "hash": "2758c16c",
+    "hash": "ac626be6",
     "author": "Denis Angell",
     "branch": "alphanet",
-    "date": "2026-12-04T21:53:27+00:00",
-    "message": "fix: options with develop: replace the removed Dir class in Option_test"
+    "date": "2026-12-04T21:54:38+00:00",
+    "message": "fix: structured credit with loan collateral: refuse LoanTransfer of a secured Loan"
   },
   {
     "hash": "761acbfb",
@@ -665,20 +728,6 @@
     "message": "Merge branch 'mvadari/rearch/amm-ammLPHolds' into mvadari/rearch/amm-getTradingFee"
   },
   {
-    "hash": "c2cd68dd",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:42:04+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/options' into HEAD"
-  },
-  {
-    "hash": "e8adfa33",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:40:12+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/managed-vault' into HEAD"
-  },
-  {
     "hash": "bf33ff06",
     "author": "Mayukha Vadari",
     "branch": "mvadari/rearch/amm-verifyAndAdjustLPTokenBalance",
@@ -705,167 +754,6 @@
     "branch": "mvadari/rearch/amm-ammLPHolds",
     "date": "2026-12-04T21:38:14+00:00",
     "message": "Merge branch 'mvadari/rearch/amm-ammHolds' into mvadari/rearch/amm-ammLPHolds"
-  },
-  {
-    "hash": "e02934e1",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:37:29+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/token-escrow-v1-1' into HEAD"
-  },
-  {
-    "hash": "b504ba45",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:37:27+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/loan-collateral-shared-line' into HEAD"
-  },
-  {
-    "hash": "72734c9a",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:30:28+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/structured-credit' into HEAD"
-  },
-  {
-    "hash": "71bc8e56",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:44+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/smart-contracts' into HEAD"
-  },
-  {
-    "hash": "2747d0d5",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:42+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/account-leasing' into HEAD"
-  },
-  {
-    "hash": "3324bb79",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:41+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/perpetual-futures' into HEAD"
-  },
-  {
-    "hash": "af8a80fb",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:39+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/alphanet-quantum-uov' into HEAD"
-  },
-  {
-    "hash": "84d02cc1",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:38+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/amm-curves' into HEAD"
-  },
-  {
-    "hash": "0c0692df",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:36+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/subscriptions' into HEAD"
-  },
-  {
-    "hash": "985f4273",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:34+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/token-paychan' into HEAD"
-  },
-  {
-    "hash": "22ab74ff",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:33+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/coupon-payments' into HEAD"
-  },
-  {
-    "hash": "ce45210b",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:31+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/confidential-voting' into HEAD"
-  },
-  {
-    "hash": "810e83aa",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:30+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/firewall-limits' into HEAD"
-  },
-  {
-    "hash": "797b71c0",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:28+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/firewall' into HEAD"
-  },
-  {
-    "hash": "435ce56a",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:27+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/repo-market' into HEAD"
-  },
-  {
-    "hash": "7000f208",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:25+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/offer-qualifiers' into HEAD"
-  },
-  {
-    "hash": "e63054f5",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:24+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/token-issuance' into HEAD"
-  },
-  {
-    "hash": "3c0b6bda",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:23+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/mpt-structured-data' into HEAD"
-  },
-  {
-    "hash": "a8009ecb",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:21+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/vault-accrual' into HEAD"
-  },
-  {
-    "hash": "7426316f",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:20+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/p256' into HEAD"
-  },
-  {
-    "hash": "b325eec2",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:18+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/xrplf/beneficiary' into HEAD"
-  },
-  {
-    "hash": "a9da8315",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:17+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/dangell7/datagram' into HEAD"
-  },
-  {
-    "hash": "0d19b9bb",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:23:16+00:00",
-    "message": "Merge remote-tracking branch 'XRPLF-rippled/dangell7/supported-cicd' into HEAD"
   },
   {
     "hash": "0c136c40",
@@ -901,13 +789,6 @@
     "branch": "mvadari/rearch/amm-ammHolds",
     "date": "2026-12-04T21:13:23+00:00",
     "message": "refactor: Use UNREACHABLE for corrupted-AMM paths in AMMEntry::holds"
-  },
-  {
-    "hash": "999c3659",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T21:10:51+00:00",
-    "message": "chore: share sfCollateralAmount with repo market at AMOUNT 253"
   },
   {
     "hash": "2b67d031",
@@ -1008,27 +889,6 @@
     "message": "test: Stop the STValidation overflow test if serialization does not fail"
   },
   {
-    "hash": "fc049e57",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T20:55:31+00:00",
-    "message": "chore: renumber Options into its alphanet blocks"
-  },
-  {
-    "hash": "6ed18f8a",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T20:52:02+00:00",
-    "message": "fix: build managed vault on the alphanet base"
-  },
-  {
-    "hash": "33938212",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T20:46:19+00:00",
-    "message": "feat: port Options (XLS-62) to the libxrpl transactor layout"
-  },
-  {
     "hash": "640037c5",
     "author": "Mayukha Vadari",
     "branch": "mvadari/test-median-close-offset",
@@ -1125,34 +985,6 @@
     "branch": "mvadari/test-calculatebasefee",
     "date": "2026-12-04T20:19:11+00:00",
     "message": "Move ManifestCache cap accessors to Manifest.cpp and make cap test setup fatal"
-  },
-  {
-    "hash": "2f887e11",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T20:13:29+00:00",
-    "message": "chore: renumber Managed Vault into its alphanet blocks"
-  },
-  {
-    "hash": "eeaea7e9",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T20:12:29+00:00",
-    "message": "chore: move LoanTransfer to transaction 243 for alphanet"
-  },
-  {
-    "hash": "34a32bf4",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T20:07:55+00:00",
-    "message": "chore: merge alphanet base into managed vault"
-  },
-  {
-    "hash": "2dbab2c9",
-    "author": "Denis Angell",
-    "branch": "alphanet",
-    "date": "2026-12-04T20:07:34+00:00",
-    "message": "chore: renumber Loan Collateral into its alphanet blocks"
   },
   {
     "hash": "e5cb0725",
@@ -1297,6 +1129,13 @@
   {
     "hash": "3f571b94",
     "author": "Bart",
+    "branch": "bthomee/sanitizer-package-options",
+    "date": "2026-12-04T18:37:35+00:00",
+    "message": "ci: Package each sanitizer as a deb variant and build CI in stages (#8696)"
+  },
+  {
+    "hash": "3f571b94",
+    "author": "Bart",
     "branch": "dangell7/validator-keys",
     "date": "2026-12-04T18:37:35+00:00",
     "message": "ci: Package each sanitizer as a deb variant and build CI in stages (#8696)"
@@ -1305,13 +1144,6 @@
     "hash": "3f571b94",
     "author": "Bart",
     "branch": "origin",
-    "date": "2026-12-04T18:37:35+00:00",
-    "message": "ci: Package each sanitizer as a deb variant and build CI in stages (#8696)"
-  },
-  {
-    "hash": "3f571b94",
-    "author": "Bart",
-    "branch": "bthomee/sanitizer-package-options",
     "date": "2026-12-04T18:37:35+00:00",
     "message": "ci: Package each sanitizer as a deb variant and build CI in stages (#8696)"
   },
@@ -1358,13 +1190,6 @@
     "message": "ci: Package each sanitizer as a deb variant and build CI in stages (#8696)"
   },
   {
-    "hash": "afc53831",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T17:57:34+00:00",
-    "message": "fix: build the composed tree on newer develop: SLEBase::updateInView, ownerDirEntries, perpetual futures mantissa"
-  },
-  {
     "hash": "5dda246d",
     "author": "multibranch-builder",
     "branch": "alphanet",
@@ -1372,25 +1197,11 @@
     "message": "fix: build the composed tree on newer develop: SLEBase::updateInView, ownerDirEntries, perpetual futures mantissa"
   },
   {
-    "hash": "0a707798",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T17:53:19+00:00",
-    "message": "fix: p256 with quantum: keep a P-256 validator key at the negative UNL and list sites"
-  },
-  {
     "hash": "62caa3b9",
     "author": "multibranch-builder",
     "branch": "alphanet",
     "date": "2026-12-04T17:53:19+00:00",
     "message": "fix: p256 with quantum: keep a P-256 validator key at the negative UNL and list sites"
-  },
-  {
-    "hash": "988fcfc5",
-    "author": "multibranch-builder",
-    "branch": "alphanet",
-    "date": "2026-12-04T17:43:11+00:00",
-    "message": "fix: p256 with quantum: leave a P-256 signing key to the passkey check when Passkey is off"
   },
   {
     "hash": "8ef74932",
@@ -1402,6 +1213,13 @@
   {
     "hash": "b407668e",
     "author": "Mayukha Vadari",
+    "branch": "bthomee/sanitizer-package-options",
+    "date": "2026-12-04T17:12:49+00:00",
+    "message": "test: Verify trimming unknown protobuf message fields (#8747)"
+  },
+  {
+    "hash": "b407668e",
+    "author": "Mayukha Vadari",
     "branch": "dangell7/validator-keys",
     "date": "2026-12-04T17:12:49+00:00",
     "message": "test: Verify trimming unknown protobuf message fields (#8747)"
@@ -1410,13 +1228,6 @@
     "hash": "b407668e",
     "author": "Mayukha Vadari",
     "branch": "origin",
-    "date": "2026-12-04T17:12:49+00:00",
-    "message": "test: Verify trimming unknown protobuf message fields (#8747)"
-  },
-  {
-    "hash": "b407668e",
-    "author": "Mayukha Vadari",
-    "branch": "bthomee/sanitizer-package-options",
     "date": "2026-12-04T17:12:49+00:00",
     "message": "test: Verify trimming unknown protobuf message fields (#8747)"
   },
@@ -1465,6 +1276,13 @@
   {
     "hash": "7fa3dc13",
     "author": "Mayukha Vadari",
+    "branch": "bthomee/sanitizer-package-options",
+    "date": "2026-12-04T17:12:47+00:00",
+    "message": "test: Add OrderBookDB simulate coverage for hybrid offers and AMMCreate (#8746)"
+  },
+  {
+    "hash": "7fa3dc13",
+    "author": "Mayukha Vadari",
     "branch": "dangell7/validator-keys",
     "date": "2026-12-04T17:12:47+00:00",
     "message": "test: Add OrderBookDB simulate coverage for hybrid offers and AMMCreate (#8746)"
@@ -1473,13 +1291,6 @@
     "hash": "7fa3dc13",
     "author": "Mayukha Vadari",
     "branch": "origin",
-    "date": "2026-12-04T17:12:47+00:00",
-    "message": "test: Add OrderBookDB simulate coverage for hybrid offers and AMMCreate (#8746)"
-  },
-  {
-    "hash": "7fa3dc13",
-    "author": "Mayukha Vadari",
-    "branch": "bthomee/sanitizer-package-options",
     "date": "2026-12-04T17:12:47+00:00",
     "message": "test: Add OrderBookDB simulate coverage for hybrid offers and AMMCreate (#8746)"
   },
@@ -1528,6 +1339,13 @@
   {
     "hash": "37844493",
     "author": "Mayukha Vadari",
+    "branch": "bthomee/sanitizer-package-options",
+    "date": "2026-12-04T17:12:46+00:00",
+    "message": "test: Cover CheckCash to the issuance account (#8745)"
+  },
+  {
+    "hash": "37844493",
+    "author": "Mayukha Vadari",
     "branch": "dangell7/validator-keys",
     "date": "2026-12-04T17:12:46+00:00",
     "message": "test: Cover CheckCash to the issuance account (#8745)"
@@ -1536,13 +1354,6 @@
     "hash": "37844493",
     "author": "Mayukha Vadari",
     "branch": "origin",
-    "date": "2026-12-04T17:12:46+00:00",
-    "message": "test: Cover CheckCash to the issuance account (#8745)"
-  },
-  {
-    "hash": "37844493",
-    "author": "Mayukha Vadari",
-    "branch": "bthomee/sanitizer-package-options",
     "date": "2026-12-04T17:12:46+00:00",
     "message": "test: Cover CheckCash to the issuance account (#8745)"
   },
@@ -1591,6 +1402,13 @@
   {
     "hash": "5c8dbaba",
     "author": "Mayukha Vadari",
+    "branch": "bthomee/sanitizer-package-options",
+    "date": "2026-12-04T17:12:44+00:00",
+    "message": "test: Cover dry-run transactions not being queued (#8744)"
+  },
+  {
+    "hash": "5c8dbaba",
+    "author": "Mayukha Vadari",
     "branch": "dangell7/validator-keys",
     "date": "2026-12-04T17:12:44+00:00",
     "message": "test: Cover dry-run transactions not being queued (#8744)"
@@ -1599,13 +1417,6 @@
     "hash": "5c8dbaba",
     "author": "Mayukha Vadari",
     "branch": "origin",
-    "date": "2026-12-04T17:12:44+00:00",
-    "message": "test: Cover dry-run transactions not being queued (#8744)"
-  },
-  {
-    "hash": "5c8dbaba",
-    "author": "Mayukha Vadari",
-    "branch": "bthomee/sanitizer-package-options",
     "date": "2026-12-04T17:12:44+00:00",
     "message": "test: Cover dry-run transactions not being queued (#8744)"
   },
@@ -1650,6 +1461,13 @@
     "branch": "mvadari/test-calculatebasefee",
     "date": "2026-12-04T17:12:44+00:00",
     "message": "test: Cover dry-run transactions not being queued (#8744)"
+  },
+  {
+    "hash": "ffac6a81",
+    "author": "Ayaz Salikhov",
+    "branch": "bthomee/sanitizer-package-options",
+    "date": "2026-12-04T17:03:36+00:00",
+    "message": "docs: Add some C++ rules to guidelines (#8775)"
   },
   {
     "hash": "ffac6a81",
@@ -1662,13 +1480,6 @@
     "hash": "ffac6a81",
     "author": "Ayaz Salikhov",
     "branch": "origin",
-    "date": "2026-12-04T17:03:36+00:00",
-    "message": "docs: Add some C++ rules to guidelines (#8775)"
-  },
-  {
-    "hash": "ffac6a81",
-    "author": "Ayaz Salikhov",
-    "branch": "bthomee/sanitizer-package-options",
     "date": "2026-12-04T17:03:36+00:00",
     "message": "docs: Add some C++ rules to guidelines (#8775)"
   },
@@ -3498,5 +3309,194 @@
     "branch": "mvadari/rearch/amm-verifyAndAdjustLPTokenBalance",
     "date": "2026-12-03T20:14:10+00:00",
     "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/rearch/amm-initializeFeeAuctionVote",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/rearch/amm-getTradingFee",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/rearch/amm-ammLPHolds",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/rearch/amm-ammHolds",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/test-validation-key",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/test-manifest-cache-cap",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/test-vl-prefix",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/rearch/amm-entry",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/test-trim-unknown-fields",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/test-orderbook-simulate",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/test-checkcash-issuer",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "b099b259",
+    "author": "Ayaz Salikhov",
+    "branch": "mvadari/test-dry-run-queue",
+    "date": "2026-12-03T20:14:10+00:00",
+    "message": "build: Update flake.lock & cacert; pin libcxx; fix ccache (#8818)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "origin",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/rearch/amm-verifyAndAdjustLPTokenBalance",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/rearch/amm-initializeFeeAuctionVote",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/rearch/amm-getTradingFee",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/rearch/amm-ammLPHolds",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/rearch/amm-ammHolds",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/test-validation-key",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/test-manifest-cache-cap",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/test-vl-prefix",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "bthomee/rpc-04-server-secrets",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/rearch/amm-entry",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/test-trim-unknown-fields",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/test-orderbook-simulate",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/test-checkcash-issuer",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
+  },
+  {
+    "hash": "0ffdb04b",
+    "author": "Bart",
+    "branch": "mvadari/test-dry-run-queue",
+    "date": "2026-12-03T17:15:24+00:00",
+    "message": "feat: Carry the origin of a secret in a json::Value (#8488)"
   }
 ]
