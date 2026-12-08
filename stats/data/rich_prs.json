@@ -1,5 +1,100 @@
 [
   {
+    "pr_number": 8864,
+    "branch_name": "static_sanitizer_runtimes",
+    "title": "build: Use lone static sanitizer runtime in GCC",
+    "body": "<!--\r\nThis PR template helps you write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR. This avoids redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n\r\nGCC has a way of linking sanitizer runtime statically.\r\nIt works \r\nIt should significantly simplify packaging binaries build under GCC with sanitizer.\r\n\r\nAlso, we check that such usage of sanitizers still catches errors (images themselves don't actually change).\r\n\r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting into multiple PRs.\r\nIf there is a relevant task or issue, please link it here.\r\n-->\r\n\r\n## Context of Change\r\n\r\n<!--\r\nPlease include the context of a change.\r\nIf a bug fix, when was the bug introduced? What was the behavior?\r\nIf a new feature, why was this architecture chosen? What were the alternatives?\r\nIf a refactor, how is this better than the previous implementation?\r\n\r\nIf there is a spec or design document for this feature, please link it here.\r\n-->\r\n\r\n## API Impact\r\n\r\n<!--\r\nPlease check [x] relevant options, delete irrelevant ones.\r\n\r\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\r\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\r\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\r\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\r\n-->\r\n\r\n- [ ] Public API: New feature (new method",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-08T16:25:23Z",
+    "merged_at": "2026-12-08T18:54:13Z",
+    "labels": [
+      "Merge CI"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8864?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-08T16:28:35Z"
+      }
+    ],
+    "reviews_count": 6,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nRuntime compatibility after GCC sanitizer loader replacement and RPATH removal remains unverified with the pinned Nix/GCC toolchain, and ordinary P"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe Docker build step now requires `readelf`, but `bin/check-tools.sh` lacks an availability/version probe to validate this new dependency.\n\n<detai"
+      },
+      {
+        "user": "mathbunnyru",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
+    "pr_number": 8852,
+    "branch_name": "sav-3.5.1",
+    "title": "fix: Add Lending and Vault fixes under fixLendingProtocolV1_2",
+    "body": "## High Level Overview of Change\n\nAdds the Lending and Vault fixes to `staging/3.5.x`. Every behaviour change is gated on a new amendment, `fixLendingProtocolV1_2`. The branch is based on `staging/3.5.x` and carries no `develop` changes. The 15 fix commits are cherry-picked with authorship kept; the commits after them address review.\n\n`LendingProtocolV1_2` is renamed to `LendingProtocolV1_3` so it is not confused with `fixLendingProtocolV1_2`. It is `Supported::No`, so the new amendment ID affects no network.\n\n## Context of Change\n\nUnder `fixLendingProtocolV1_2`:\n\n- **Vault share maths:** conversions between assets and shares are exact and round in the vault's favour. A withdrawal or clawback that burns shares for nothing returns `tecPRECISION_LOSS`, except a dust exit of a holder's whole balance.\n- **FixedPrecision vaults:** new vaults are FixedPrecision without needing `LendingProtocolV1_3`. On these vaults `VaultSet` rejects an `AssetsMaximum` that the vault's scale can't represent exactly.\n- **Vault shares and escrow:** vault shares can no longer be escrowed.\n- **Payouts to another account:** a `VaultWithdraw` or `LoanBrokerCoverWithdraw` to another account (other than the issuer) checks that the submitter is authorized to hold the asset.\n- **Loan rounding:**\n  - the amortization factor and payment splits are computed exactly, rounding against the borrower;\n  - payment size is bounded at the loan's scale;\n  - the default's first-loss cover rounds up to the vault grid;\n  - `LoanBrokerCoverClawback` keeps the minimum cover.\n- **`LoanPay`:**\n  - an instalment that is all management fee can be paid;\n  - a deep-frozen broker fails a payment only when a nonzero fee would reach it.\n- **Late loans:** on a FixedPrecision vault, a late loan stays impaired until a payment brings it up to date, and `tfLoanUnimpair` on an overdue loan returns `tecNO_PERMISSION`. ValidLoan checks that the flag is not cleared while the loan is late.\n- **Closed-ended vaults:** the investment ph",
+    "user": "Tapanito",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-07T15:02:29Z",
+    "merged_at": "2026-12-08T15:50:19Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 4,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8852?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `96.55172%` with `20 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8852?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_te",
+        "created_at": "2026-12-07T15:04:55Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-12-07T15:23:22Z"
+      },
+      {
+        "user": "Tapanito",
+        "body": "Thanks for going through it.\n\n1. Added to the `VaultCreate` entry in edba165fbe: `Scale` above 10 returns `temMALFORMED`, an off-grid `AssetsMaximum` returns `tecPRECISION_LOSS` at creation, and inflows past 9\u00b710^(15\u2212`Scale`) return `tecLIMIT_EXCEEDED`.\n2. We'll encourage validators to vote for `fixLendingProtocolV1_2` before the Vault and Lending features are enabled, so we don't expect any Legacy vaults on the network. We're leaving the Legacy path as it is.\n3. Most of #8708's tests are alread",
+        "created_at": "2026-12-07T20:04:45Z"
+      },
+      {
+        "user": "Tapanito",
+        "body": "Rebuilt on `staging/3.5.x`: the 20 commits are cherry-picked onto it without the `develop` merge, so the PR no longer carries `develop` changes. Each file's change is the same as at edba165fbe except `API-CHANGELOG.md`, which no longer includes the 3.6.0 section from `develop`. Unit tests, `xrpl_tests` and clang-tidy pass on the new head.\n\nThe force-push dismissed the approvals. @gregtatcam @tyalymov, could you re-approve?\n",
+        "created_at": "2026-12-08T14:00:31Z"
+      }
+    ],
+    "reviews_count": 30,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nUnsupported rounding modes silently fall back in release builds, and an internal loan-payment failure can return a non-fee-claiming result instead "
+      },
+      {
+        "user": "Tapanito",
+        "state": "COMMENTED",
+        "body": ""
+      },
+      {
+        "user": "Tapanito",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8851,
     "branch_name": "merge_3.5.0",
     "title": "release: Merge 3.5.0 [DO NOT MERGE]",
@@ -1859,168 +1954,6 @@
         "user": "nbougalis",
         "state": "APPROVED",
         "body": ":+1:\n\nThis looks great, thanks @godexsoft!"
-      }
-    ]
-  },
-  {
-    "pr_number": 8604,
-    "branch_name": "chore/check-error_code-in-handler-tests",
-    "title": "test: Check error consistently in rpc handlers",
-    "body": "## High Level Overview of Change\r\n\r\nUnify the way we check error_code and other fields in rpc-spec-based handler tests.\r\n\r\nNote: based on #8573 so review/merge after that lands.\r\n\r\n## Context of Change\r\n\r\nMigration to rpc-spec.\r\n\r\n## API Impact\r\n\r\nN/A",
-    "user": "godexsoft",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-15T16:40:29Z",
-    "merged_at": "2026-10-19T16:51:11Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 5,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8604?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-15T16:44:55Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-15T19:09:14Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-16T12:56:01Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-16T14:45:37Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-16T15:02:57Z"
-      }
-    ],
-    "reviews_count": 6,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nThe stacked handler migrations and dependency upgrade require human compatibility validation, and a ledger-test assertion needs correction.\n\n<detai"
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nThe included handler migration and external parser upgrade require human validation of RPC compatibility and CI confirmation.\n\n**0 open findings**\n"
-      },
-      {
-        "user": "mathbunnyru",
-        "state": "APPROVED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8619,
-    "branch_name": "clion-fix",
-    "title": "chore: Fix an issue that breaks CLion",
-    "body": "Undefine `TRANSACTION_INCLUDE` after it serves its purpose.\r\n\r\nLeaving the macro defined can cause CLion's \"Nova\" engine to stall when loading the project. Per https://youtrack.jetbrains.com/issue/CPP-52150 one workaround is to undefine the macro.\r\n\r\n---\r\n\r\nIt would be really nice if this were merged ASAP and included in the next release, to allow CLion to load the project again without having to `cherry-pick` a temporary commit.",
-    "user": "nbougalis",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-17T21:36:39Z",
-    "merged_at": "2026-10-17T23:16:11Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 2,
-    "comments": [
-      {
-        "user": "nbougalis",
-        "body": "@xrplf-bot, please review.",
-        "created_at": "2026-10-17T21:38:00Z"
-      },
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8619?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-17T21:38:54Z"
-      }
-    ],
-    "reviews_count": 2,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThe narrowly scoped cleanup preserves required header inclusion and has no identified blocking issues.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><"
-      },
-      {
-        "user": "bthomee",
-        "state": "APPROVED",
-        "body": "I had the same issue in CLion and switched to VSCode, as their old engine was slow and the new one had this issue. Thanks for fixing!"
-      }
-    ]
-  },
-  {
-    "pr_number": 8130,
-    "branch_name": "cosign-invariants-v1",
-    "title": "feat: Add TransactionProposal invariants for Cosign",
-    "body": "## High Level Overview of Change\n\nAdds `ValidTransactionProposal`, a global invariant for the `TransactionProposal` ledger entry.\n\nThe invariant enforces two properties:\n\n1. **Effect whitelist.** Only `TransactionProposalCreate` may create a proposal and only `SponsorshipTransfer` may modify one, with the exact counts the result allows. A proposal is deleted only by a successful `TransactionProposalCancel`, or together with the Ticket it is keyed to. A deleted Ticket takes its proposal along. A failed `TransactionProposalCreate`, `TransactionProposalCancel`, or `SponsorshipTransfer` must leave no trace.\n2. **Canonical signer arrays.** Collected signer arrays stay sorted by account, free of duplicates, and within `STTx::kMaxMultiSigners` (32) and `kMaxBatchSigners` (24).\n\n### Context of Change\n\nThis is the invariant layer for the On-Chain Cosigner work ([XLS-0103](https://github.com/shawnxie999/XRPL-Standards/blob/cosign/XLS-0103-onchain-cosigner/README.md)). Property 1 restates spec section 4.5; property 2 restates the signer-array rules in sections 4.2.2, 4.6 and 6.1.\n\nIt is a **global** invariant rather than part of `TransactionProposalCreate::visitInvariantEntry`. The properties are about the ledger entry and must hold whichever transactor touches it. `TransactionProposalCancel` and reserved-ticket cleanup are admitted explicitly.\n\nEarlier revisions also reconciled every `OwnerCount` move exactly. They held a Create or Cancel to the one Ticket it pays with, and re-checked the Cancel's named proposal and its authorization. Those checks are gone. Each restated a single shared helper or a transactor's preclaim, and together they were most of the file. An immutable-payload comparison (spec section 4.6) is gone as well. Which fields a transaction may change is the transactor's business, and the effect whitelist already limits who may modify a proposal.\n\nReserve accounting rests on `proposal::deleteProposal` and `proposalOwnerCount`, which the transactor suites assert ",
-    "user": "ckeshava",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-08-26T23:42:46Z",
-    "merged_at": "2026-10-16T21:30:35Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 5,
-    "comments": [
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-08-26T23:54:17Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-08-27T01:39:51Z"
-      },
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8130?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-08-27T01:41:43Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-13T21:32:20Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-14T16:34:11Z"
-      }
-    ],
-    "reviews_count": 30,
-    "reviews": [
-      {
-        "user": "shawnxie999",
-        "state": "COMMENTED",
-        "body": "first bit"
-      },
-      {
-        "user": "shawnxie999",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "shawnxie999",
-        "state": "COMMENTED",
-        "body": ""
       }
     ]
   }
