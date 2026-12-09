@@ -52,7 +52,7 @@
     "labels": [
       "Ready to merge"
     ],
-    "comments_count": 4,
+    "comments_count": 5,
     "comments": [
       {
         "user": "codecov[bot]",
@@ -73,6 +73,11 @@
         "user": "Tapanito",
         "body": "Rebuilt on `staging/3.5.x`: the 20 commits are cherry-picked onto it without the `develop` merge, so the PR no longer carries `develop` changes. Each file's change is the same as at edba165fbe except `API-CHANGELOG.md`, which no longer includes the 3.6.0 section from `develop`. Unit tests, `xrpl_tests` and clang-tidy pass on the new head.\n\nThe force-push dismissed the approvals. @gregtatcam @tyalymov, could you re-approve?\n",
         "created_at": "2026-12-08T14:00:31Z"
+      },
+      {
+        "user": "gamween",
+        "body": "Thanks @Tapanito. The conversion tests are in #8871, against `staging/3.5.x`; I can move it to `develop` if preferred.\n",
+        "created_at": "2026-12-08T22:45:24Z"
       }
     ],
     "reviews_count": 30,
@@ -1919,41 +1924,6 @@
         "user": "copilot-pull-request-reviewer[bot]",
         "state": "COMMENTED",
         "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe RPC-spec lockfile entry needs a recipe-revision pin to preserve reproducible dependency resolution.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><"
-      }
-    ]
-  },
-  {
-    "pr_number": 8620,
-    "branch_name": "chore/improve-rpc-spec-api-usage",
-    "title": "chore: Simplify `account` and `ident` checks via rpc-spec",
-    "body": "## High Level Overview of Change\n\nBumps `xrpl-rpc-spec` to 0.1.29 and simplifies the `account_info` and `account_lines` handlers to match. Handler `Input` types no longer wrap a `std::expected` in a `std::optional`.\n\n## Context of Change\n\n`account_info` used to carry `account` and `ident` as two `std::optional<DeferredAccountId>` members, and `account_lines` carried `peer` as one. Each handler had to check whether the field was present and then whether it decoded (`input.peer->has_value()`, `**input.peer`).\n\nIn 0.1.29, `AccountError` gains `Missing`:\n- `account_info` has one `DeferredAccountId account`. The spec binds both `ident` and `account` to it, and a missing account is still rejected in the spec.\n- `account_lines`' `peer` is a `DeferredAccountId` that defaults to `Missing`. An empty string also counts as `Missing`.\n\nThe handlers now check `has_value()` once. A malformed account is still reported by the handler, after the ledger is resolved and with the ledger fields in the response, as before.\n\nNo behaviour or wire-format change.\n\n## API Impact\n\nNone.",
-    "user": "godexsoft",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-18T22:01:04Z",
-    "merged_at": "2026-10-20T14:08:01Z",
-    "labels": [
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8620?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-18T22:03:56Z"
-      }
-    ],
-    "reviews_count": 2,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nExternal parser compatibility and the additional `secp256k1` recipe revision remain unverified.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>W"
-      },
-      {
-        "user": "nbougalis",
-        "state": "APPROVED",
-        "body": ":+1:\n\nThis looks great, thanks @godexsoft!"
       }
     ]
   }
