@@ -1,5 +1,277 @@
 [
   {
+    "pr_number": 8882,
+    "branch_name": "full_ci_build",
+    "title": "ci: Run everything on `Full CI`; update images",
+    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\n- Bump the `nix-*` CI images to `sha-235164e`, which has GCC patched for `__ubsan_default_suppressions` (#8872)\n- Regenerate the `nix-ubuntu` check-tools snapshots for the new images\n- Add a \"Full CI\" PR label, which builds every config like the nightly run (works on drafts)\n- \"Full CI\" takes precedence over \"Merge CI\" and \"Ready to merge\"\n- Document \"Full CI\" in `CONTRIBUTING.md`\n\n<!--\nPlease include a summary of the changes.\nThis may be a direct input to the release notes.\nIf too broad, please consider splitting into multiple PRs.\nIf there is a relevant task or issue, please link it here.\n-->\n\n## Context of Change\n\n<!--\nPlease include the context of a change.\nIf a bug fix, when was the bug introduced? What was the behavior?\nIf a new feature, why was this architecture chosen? What were the alternatives?\nIf a refactor, how is this better than the previous implementation?\n\nIf there is a spec or design document for this feature, please link it here.\n-->\n\n## API Impact\n\n<!--\nPlease check [x] relevant options, delete irrelevant ones.\n\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\n* Peer Protocol: See https",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-09T16:22:03Z",
+    "merged_at": "2026-12-09T19:06:38Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 2,
+    "comments": [
+      {
+        "user": "mathbunnyru",
+        "body": "Images are waiting to be pushed, so it will fail, but this doesn't prevent from reviewing :)",
+        "created_at": "2026-12-09T16:22:28Z"
+      },
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8882?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-09T16:58:55Z"
+      }
+    ],
+    "reviews_count": 2,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues remain to block approval.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What changed in this PR</strong></summary>\n\nAd"
+      },
+      {
+        "user": "bthomee",
+        "state": "APPROVED",
+        "body": ""
+      }
+    ]
+  },
+  {
+    "pr_number": 8710,
+    "branch_name": "libsecp256k1",
+    "title": "refactor: Remove custom DER parsing and canonicality checking code",
+    "body": "## High Level Overview of Change\n\n- Remove the hand-written ECDSA signature pre-parser (`ecdsaCanonicality`) and rely on libsecp256k1 for strict DER parsing and low-S detection in `verifyDigest`.\n- Randomize the process-wide libsecp256k1 context at creation, which blinds signing and public key derivation against side-channel leakage.\n- Port the `PublicKey`, `SecretKey` and `Seed` test suites from the Beast unit test framework to gtest.\n\nThe set of signatures accepted by `verifyDigest` is intended to be unchanged, for both values of `mustBeFullyCanonical`.\n\n## Context of Change\n\n**Signature verification.** `verifyDigest` ran `ecdsaCanonicality` over every secp256k1 signature and then passed the same bytes to libsecp256k1, which parsed them a second time. The pre-check used `boost::multiprecision` and built temporary hex strings in order to compare R and S against the curve order. libsecp256k1 already provides everything the pre-check did:\n\n- `secp256k1_ecdsa_signature_parse_der` enforces strict DER.\n- `secp256k1_ecdsa_signature_normalize` reports whether S was in the upper half of its range, which is the \"fully canonical\" test.\n- `secp256k1_ecdsa_verify` is guaranteed to reject a signature whose R or S is zero or out of range.\n\n**Context handling.** `secp256k1Context()` created a context but never called `secp256k1_context_randomize`, which the library recommends for any context used with secret keys. It also did not check for a failed allocation. The new version:\n\n- seeds the context once with 32 bytes from the CSPRNG and erases the seed afterwards;\n- treats a failure to create or randomize the context as a logic error;\n- never destroys the context, so it remains usable during static destruction;\n- is a plain `inline` function instead of a `template <class = void>` function.\n\n**Smaller changes.**\n\n- `ed25519Canonical` moves into an anonymous namespace and compares S against the group order as `UInt256` values.\n- `verify` and `verifyDigest` take `Slice` by value; `pu",
+    "user": "nbougalis",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-11-09T21:45:56Z",
+    "merged_at": "2026-12-09T18:06:59Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 9,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8710?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `87.50000%` with `5 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8710?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_ter",
+        "created_at": "2026-11-09T21:48:30Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "@xrplf-bot: review again please.",
+        "created_at": "2026-11-10T14:58:53Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "Hey @JoelKatz... would appreciate a review of the changes to the ECDSA signature verification code (the first commit in this PR). \ud83d\udd96 ",
+        "created_at": "2026-11-10T15:00:12Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "> Leaving some suggestions. Overall i'm happy to approve as is but if you want to change/fix the little things then that's even better \ud83d\udc4d\n\n@godexsoft I addressed almost all your suggestions. Please re-review. If you approve, please add the \"Ready to Merge\" label.",
+        "created_at": "2026-11-19T17:10:56Z"
+      },
+      {
+        "user": "bthomee",
+        "body": "@nbougalis I'm seeing build failures under UBSan: `xrpl/beast/utility/rngfill.h:43:13: runtime error: unsigned integer overflow: 0 - 1 cannot be represented in type 'unsigned long'` - can you please take a look?",
+        "created_at": "2026-12-01T21:23:13Z"
+      }
+    ],
+    "reviews_count": 20,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe Seed test move leaves the rename script targeting a deleted file, causing check-rename CI to fail.\n\n<details open>\n<summary><strong>2 open issu"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe RNG fill writes through a `uint64_t*` into a byte-aligned seed buffer, risking undefined behavior or faults on strict-alignment targets; use th"
+      },
+      {
+        "user": "nbougalis",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
+    "pr_number": 8866,
+    "branch_name": "tapanito/sav-3.5.1-third-party-withdraw",
+    "title": "fix: Refuse third-party withdrawal destinations",
+    "body": "## High Level Overview of Change\n\nWith `fixLendingProtocolV1_2` enabled, `VaultWithdraw` and `LoanBrokerCoverWithdraw` return `tecNO_PERMISSION` when `Destination` is neither the submitter nor the asset's issuer. XRP has no issuer account, so an XRP payout can go only to the submitter. An issuer that holds vault shares or broker cover can withdraw only to itself. The check runs in preclaim right after the vault and asset are loaded, before the credential, authorization, freeze and domain checks. Preflight is unchanged.\n\nResult codes that change under the amendment:\n- A nonexistent destination returns `tecNO_PERMISSION` instead of `tecNO_DST`.\n- A pseudo-account destination returns `tecNO_PERMISSION` from `VaultWithdraw` but `tecPSEUDO_ACCOUNT` from `LoanBrokerCoverWithdraw`, whose ungated pseudo-account check runs first.\n- A refused third-party attempt no longer deletes the submitter's expired credential.\n\nA payout to the issuer still works when the submitter is frozen, no longer authorized, holds nothing of the asset, or has lost access to a private vault. Self-withdrawal is unchanged.\n\n## Context of Change\n\nWith `fixLendingProtocolV1_2` enabled, this replaces the transfer fee that #8267 charges on third-party withdrawals: such withdrawals are refused, so no withdrawal pays a transfer fee. With the amendment disabled, behaviour is unchanged, including that fee when `fixCleanup3_5_0` is enabled.\n\nTwo follow-up commits remove code this makes unreachable under the amendment: the submitter authorization checks added for `fixLendingProtocolV1_2`, and the `fixLendingProtocolV1_2` fee arm of the vault withdrawal invariant. Under the amendment the invariant now requires the destination to receive the full vault outflow. A last commit simplifies the tests (see Test Plan).\n\nSpec changes needed:\n- XLS-65 `VaultWithdraw`: with `fixLendingProtocolV1_2`, `Destination` must be the submitter or the asset issuer, otherwise `tecNO_PERMISSION`; an XRP vault pays out only to the submi",
+    "user": "Tapanito",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-08T18:54:07Z",
+    "merged_at": "2026-12-09T17:33:23Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 3,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8866?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-08T18:57:47Z"
+      },
+      {
+        "user": "Tapanito",
+        "body": "@xrplf-bot",
+        "created_at": "2026-12-09T09:15:43Z"
+      },
+      {
+        "user": "Tapanito",
+        "body": "@xrplf-bot ",
+        "created_at": "2026-12-09T16:43:12Z"
+      }
+    ],
+    "reviews_count": 11,
+    "reviews": [
+      {
+        "user": "tyalymov",
+        "state": "DISMISSED",
+        "body": ""
+      },
+      {
+        "user": "ripple-ai-reviewer[bot]",
+        "state": "APPROVED",
+        "body": "No issues found.\n\n<!-- review-fingerprint:efad6f5a7f01bffe -->"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe API changelog omits the pseudo-account exception for LoanBrokerCoverWithdraw, which still returns tecPSEUDO_ACCOUNT rather than tecNO_PERMISSIO"
+      }
+    ]
+  },
+  {
+    "pr_number": 8827,
+    "branch_name": "fix7086",
+    "title": "fix: Restore the batch write limit in BatchWriter::store",
+    "body": "PR #7086 converted the anonymous enum in nodestore/Types.h into constexpr constants. In doing so, it accidentally changed the backpressure check in BatchWriter::store from the batched write limit to the preallocation size.\n\nThis impacts callers of store(), who will now block once 256 objects land in the queue (down from the intended value of 65,536). Further downstream, the write load check in LedgerMaster::doAdvance will be true, because the largest value that getWriteLoad() returns will never exceed the threshold.\n\nThis commit restores the correct value, as it was prior to #7086.\n\n",
+    "user": "nbougalis",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-03T17:21:33Z",
+    "merged_at": "2026-12-09T17:31:25Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8827?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-03T17:23:40Z"
+      }
+    ],
+    "reviews_count": 4,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues remain for the change restoring the intended NodeStore batch-write backpressure threshold.\n\n**No open issues** \ud83c\udf89\n\n<details"
+      },
+      {
+        "user": "godexsoft",
+        "state": "APPROVED",
+        "body": ""
+      },
+      {
+        "user": "ckeshava",
+        "state": "APPROVED",
+        "body": "LGTM."
+      }
+    ]
+  },
+  {
+    "pr_number": 8650,
+    "branch_name": "fix/unauthorized-trustline-receive",
+    "title": "fix: Close the zero-balance exemption for unauthorized trust lines",
+    "body": "## High Level Overview of Change\n\nThe payment engine's authorization gate in `DirectIPaymentStep::check` only fires when the trust line's balance is exactly zero. A line that already carried a balance kept receiving, which is how an unauthorized position could grow. A payment crossing zero could also turn a holder into an unauthorized holder of the counterparty's issuance. Both are the mechanism behind #5450.\n\nUnder `fixCleanup3_6_0`, `DirectIPaymentStep::maxFlow` returns zero when the step would issue the source's IOU to a destination the issuer has not authorized:\n\n- A line that already holds a balance can no longer grow. The step goes dry, and the payment fails with `tecPATH_PARTIAL`. With `tfPartialPayment` it delivers what other steps allow, or fails with `tecPATH_DRY` if that is nothing.\n- A redeeming step still works, because returning the destination's own IOU needs no authorization. So an account that itself requires authorization can still redeem a foreign IOU.\n- A payment that would cross zero only moves the redeemable amount. An over-large redemption therefore fails as `tecPATH_PARTIAL`.\n\n`check` is unchanged, so no existing result code changes. Pseudo-accounts, such as an AMM account, are treated as authorized, as in `requireAuth`.\n\n## Context of Change\n\nSplit out of #8150 at reviewer request. The LPToken authorization half (formerly #8648) is tracked separately. `RequireAuth` governs holding and receiving, not sending, so a balance that already sits on an unauthorized line stays spendable and is left to freeze.\n\nFixes #5450.\n\n## API Impact\n\nUnder `fixCleanup3_6_0`, a payment that would add an issuer's IOU to an unauthorized line fails with `tecPATH_DRY` or `tecPATH_PARTIAL`. Before the amendment, such a payment succeeded whenever the line was not empty. An entry is added to `API-CHANGELOG.md`.\n\n## Test Plan\n\n`SetAuth` gains two cases, each run with and without `fixCleanup3_6_0`:\n\n- A payment crossing zero fails as `tecPATH_PARTIAL`, and a redemption wi",
+    "user": "ckeshava",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-10-27T20:41:55Z",
+    "merged_at": "2026-12-09T17:31:25Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8650?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-10-27T20:44:25Z"
+      }
+    ],
+    "reviews_count": 26,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nStrand construction incorrectly rejects exempt pseudo-account destinations after fixCleanup3_5_0 activates; the entire authorization block needs th"
+      },
+      {
+        "user": "depthfirst-app[bot]",
+        "state": "COMMENTED",
+        "body": ""
+      },
+      {
+        "user": "ckeshava",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
+    "pr_number": 8872,
+    "branch_name": "ubsan_supp_gcc",
+    "title": "build: Patch GCC to support __ubsan_default_suppressions",
+    "body": "<!--\r\nThis PR template helps you write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR. This avoids redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n\r\nThis allows for shipping suppressions as part of the binary, not as separate files, and without needing to have any custom logic for the packaging.\r\n\r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting into multiple PRs.\r\nIf there is a relevant task or issue, please link it here.\r\n-->\r\n\r\n## Context of Change\r\n\r\n<!--\r\nPlease include the context of a change.\r\nIf a bug fix, when was the bug introduced? What was the behavior?\r\nIf a new feature, why was this architecture chosen? What were the alternatives?\r\nIf a refactor, how is this better than the previous implementation?\r\n\r\nIf there is a spec or design document for this feature, please link it here.\r\n-->\r\n\r\n## API Impact\r\n\r\n<!--\r\nPlease check [x] relevant options, delete irrelevant ones.\r\n\r\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\r\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\r\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\r\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\r\n-->\r\n\r\n- [ ] Public API: New feature (new methods and/or new fields)\r\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next a",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-09T02:11:24Z",
+    "merged_at": "2026-12-09T16:12:26Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8872?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-09T02:14:25Z"
+      }
+    ],
+    "reviews_count": 14,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe patch still contains the misspelling \u201cOverriden,\u201d which should be corrected to \u201coverridden.\u201d\n\n<details open>\n<summary><strong>1 open issue</str"
+      },
+      {
+        "user": "bthomee",
+        "state": "COMMENTED",
+        "body": ""
+      },
+      {
+        "user": "mathbunnyru",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8864,
     "branch_name": "static_sanitizer_runtimes",
     "title": "build: Use lone static sanitizer runtime in GCC",
@@ -1704,226 +1976,6 @@
         "user": "TimothyBanks",
         "state": "COMMENTED",
         "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 7357,
-    "branch_name": "retire_amm_amendment",
-    "title": "refactor: Retire AMM amendment and AMMOverflowOffer fix",
-    "body": "<!--\r\nThis PR template helps you to write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR.  This avoids unnecessary redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n\r\nThis change set retires the AMM amendment and AMMOverflowOffer fix. All tests were updated to work correctly against retirement.\r\n\r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting into multiple PRs.\r\nIf a relevant task or issue, please link it here.\r\n-->\r\n\r\n### Context of Change\r\n\r\n<!--\r\nPlease include the context of a change.\r\nIf a bug fix, when was the bug introduced? What was the behavior?\r\nIf a new feature, why was this architecture chosen? What were the alternatives?\r\nIf a refactor, how is this better than the previous implementation?\r\n\r\nIf there is a spec or design document for this feature, please link it here.\r\n-->\r\n\r\n### API Impact\r\n\r\n<!--\r\nPlease check [x] relevant options, delete irrelevant ones.\r\n\r\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\r\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\r\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\r\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\r\n-->\r\n\r\n- [ ] Public API: New feature (new methods and/or new fields)\r\n- [x] Public API: Breaking change (in general, breaking changes should only impact the next api_version",
-    "user": "TimothyBanks",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-05-29T15:26:09Z",
-    "merged_at": "2026-10-22T16:02:59Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 15,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/7357?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-05-29T15:52:30Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-06-10T11:49:37Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-06-10T20:05:32Z"
-      },
-      {
-        "user": "TimothyBanks",
-        "body": "@a1q123456 @pratikmankawde Please take another look.",
-        "created_at": "2026-06-10T20:06:01Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-06-26T12:11:42Z"
-      }
-    ],
-    "reviews_count": 30,
-    "reviews": [
-      {
-        "user": "a1q123456",
-        "state": "CHANGES_REQUESTED",
-        "body": ""
-      },
-      {
-        "user": "TimothyBanks",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "TimothyBanks",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8629,
-    "branch_name": "fix_emudhra",
-    "title": "fix: Don't trust eMudhra certificates",
-    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\nhttps://emudhra.we-have-a-problem.com/\n\n- Distrust the roots of the compromised eMudhra intermediate CAs (`Comodo AAA Services root` and `emSign ECC Root CA - G3`) in all CI images and in the Nix dev shell; see https://emudhra.we-have-a-problem.com/.\n- Nix CI images and dev shell:\n  - Use a `cacert` with both roots blacklisted, shared via `nix/packages.nix`, until nixpkgs ships `cacert` >= 3.131.1 (TODO to revert).\n  - Set `NIX_SSL_CERT_FILE` in the Nix Docker images, so Conan (whose nixpkgs `certifi` reads only that variable) uses the patched bundle.\n  - Dev shell: point `NIX_SSL_CERT_FILE` at the patched bundle when it's unset or set to Nix's default profile bundle; a bundle the user chose is left alone.\n  - macOS CI: set `REQUESTS_CA_BUNDLE` to the CI environment's bundle, so only Conan's `requests` is redirected and other tools keep the system trust store.\n- Packaging images: `bin/install/packaging-tools.sh` distrusts both roots on Debian/Ubuntu and RHEL-family systems. This matters until every distro ships a fixed `ca-certificates`; AlmaLinux 10 hasn't yet.\n- Pre-commit image:\n  - Use Ubuntu's apt-managed CA bundle for Nix instead of the Nix installer's bundle, which never gets updated.\n  - Install pre-commit into a virtualenv instead of with `--break-system-packages`. This also fixes the image build, which currently fails because pip can't upgrade Debian's `python3-packag",
-    "user": "mathbunnyru",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-21T16:29:40Z",
-    "merged_at": "2026-10-22T15:33:20Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8629?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-21T16:32:37Z"
-      }
-    ],
-    "reviews_count": 5,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nCross-platform trust-store changes need human verification, and the checker\u2019s handling of explicit certificate trust remains unresolved.\n\n**No open"
-      },
-      {
-        "user": "bthomee",
-        "state": "APPROVED",
-        "body": ""
-      },
-      {
-        "user": "mathbunnyru",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 7366,
-    "branch_name": "retire_fill_or_kill",
-    "title": "refactor: Retire FillOrKill fix",
-    "body": "<!--\r\nThis PR template helps you to write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR.  This avoids unnecessary redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n\r\nThis change set retires the fill or kill fix and updates all related unit tests.\r\n\r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting into multiple PRs.\r\nIf a relevant task or issue, please link it here.\r\n-->\r\n\r\n### Context of Change\r\n\r\n<!--\r\nPlease include the context of a change.\r\nIf a bug fix, when was the bug introduced? What was the behavior?\r\nIf a new feature, why was this architecture chosen? What were the alternatives?\r\nIf a refactor, how is this better than the previous implementation?\r\n\r\nIf there is a spec or design document for this feature, please link it here.\r\n-->\r\n\r\n### API Impact\r\n\r\n<!--\r\nPlease check [x] relevant options, delete irrelevant ones.\r\n\r\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\r\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\r\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\r\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\r\n-->\r\n\r\n- [ ] Public API: New feature (new methods and/or new fields)\r\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\r\n- [ ] `libxrpl` change (any change that may a",
-    "user": "TimothyBanks",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-05-29T19:54:39Z",
-    "merged_at": "2026-10-21T16:43:01Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 11,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/7366?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-05-29T20:24:34Z"
-      },
-      {
-        "user": "TimothyBanks",
-        "body": "@a1q123456 Updated.",
-        "created_at": "2026-06-03T19:35:52Z"
-      },
-      {
-        "user": "TimothyBanks",
-        "body": "@a1q123456 @pratikmankawde Please take another look",
-        "created_at": "2026-06-10T20:31:56Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-06-26T12:11:44Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-06-26T15:34:12Z"
-      }
-    ],
-    "reviews_count": 24,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "## Pull request overview\n\nRetires the `fixFillOrKill` amendment by moving it from active `XRPL_FIX` to `XRPL_RETIRE_FIX` in `features.macro`, removing the runtime `fillOrKillEnabled` branch in `Strand"
-      },
-      {
-        "user": "a1q123456",
-        "state": "CHANGES_REQUESTED",
-        "body": ""
-      },
-      {
-        "user": "TimothyBanks",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8613,
-    "branch_name": "refactor/rpc-spec-handlers-E",
-    "title": "refactor: Migrate handlers to rpc-spec (E)",
-    "body": "## High Level Overview of Change\r\n\r\nMigrates `deposit_authorized`, `nft_buy_offers` and `nft_sell_offers` onto `xrpl-rpc-spec` (bumped to 0.1.29), following the pattern of the earlier parts. Builds on #8573.\r\n\r\n## Context of Change\r\n\r\n- **`deposit_authorized`:** the spec now parses `source_account`, `destination_account` and `credentials`, and the hand-written checks are gone. The checks that read the ledger stay in the handler: accounts exist, credentials exist, are accepted, aren't expired, belong to the source, and aren't duplicated. Includes upstream's zero credential ID fix (#8533).\r\n- **`nft_buy_offers` / `nft_sell_offers`:** both now derive from a shared `NFTOffersHandlerBase` (`NFTOffersCommon`), which replaces `NFTOffersHelpers.h`. The spec parses `nft_id`, `limit` and `marker`.\r\n- **CMake:** `deposit_authorized` and `nft_offers_common` are added to the spec instantiations.\r\n\r\n## API Impact\r\n\r\nNo change to successful responses. A request with a single problem returns the same error as before, with one exception:\r\n\r\n- `nft_buy_offers` / `nft_sell_offers`: an `nft_id` that is an array or object now returns `invalidParams` instead of `internal`.\r\n\r\nA request with more than one problem may now report a different one (`API-CHANGELOG.md`). An invalid `ledger_hash`/`ledger_index` is now reported first, an invalid `credentials` array or `marker` is reported before the ledger lookups, and a malformed `credentials` element is now reported before an earlier element that doesn't exist on the ledger.",
-    "user": "godexsoft",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-16T14:52:39Z",
-    "merged_at": "2026-10-20T16:13:32Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 7,
-    "comments": [
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-16T14:54:08Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-16T14:55:19Z"
-      },
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8613?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `95.68966%` with `5 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8613?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_ter",
-        "created_at": "2026-10-16T14:57:49Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-19T16:57:52Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-20T12:00:05Z"
-      }
-    ],
-    "reviews_count": 9,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe asynchronous test has an unsafe timeout path, and the dependency lockfile no longer pins the RPC-spec recipe revision.\n\n<details open>\n<summary"
-      },
-      {
-        "user": "godexsoft",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe RPC-spec lockfile entry needs a recipe-revision pin to preserve reproducible dependency resolution.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><"
       }
     ]
   }
