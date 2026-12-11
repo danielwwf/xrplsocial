@@ -1,5 +1,256 @@
 [
   {
+    "pr_number": 8549,
+    "branch_name": "chore/update-naming-typedefs-without-concept",
+    "title": "chore: Remove most snake_case typedefs",
+    "body": "## High Level Overview of Change\n\nIn #8177 we have setup allowlist for typedefs in snake_case due to them being required by std/boost concepts.\nHowever, it can be done better and multiple cases could be removed because they were actually required by our own code which we can change. \nIn this PR we minimize the surface down to the actual required list. We also remove all the .clang-tidy excludes and overrides in favor of NOLINTs where snake_case must be preserved. This means that by default now we can't add more snake_case without NOLINTs.\n\n## API Impact\n\n- [x] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n\nOnly one line change needed in Clio: `xrpl::sha256_hasher::result_type` needs update\n",
+    "user": "godexsoft",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-10-09T15:59:14Z",
+    "merged_at": "2026-12-10T22:38:08Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 15,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8549?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `97.90837%` with `21 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8549?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_te",
+        "created_at": "2026-10-09T16:13:56Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-10-09T17:14:20Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-10-09T17:33:20Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-10-12T13:04:50Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-10-12T13:45:27Z"
+      }
+    ],
+    "reviews_count": 16,
+    "reviews": [
+      {
+        "user": "mathbunnyru",
+        "state": "COMMENTED",
+        "body": ""
+      },
+      {
+        "user": "godexsoft",
+        "state": "COMMENTED",
+        "body": ""
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\n`MaybeConstT` still references the removed `type` member, causing its instantiations to fail compilation.\n\n<details open>\n<summary><strong>1 open f"
+      }
+    ]
+  },
+  {
+    "pr_number": 8905,
+    "branch_name": "gregtatcam/FN390-loanset-frozen-broker-cover",
+    "title": "fix: Check broker freeze in LoanSet",
+    "body": "## High Level Overview of Change\n\nUnder `fixLendingProtocolV1_2`, `LoanSet` fails with `tecFROZEN` when the broker pseudo-account or the broker owner is frozen for the loan asset, not only when it is deep frozen.\n\n## Context of Change\n\n`LoanSet` already rejected a frozen Vault pseudo-account and a frozen borrower, but checked only a deep freeze on the broker pseudo-account and the broker owner. Every party to a new loan should be unfrozen, so both broker checks now use `checkFrozen` when the amendment is enabled. Without the amendment the behavior is unchanged.\n\nMPT is not affected: a locked broker pseudo-account or owner already got `tecLOCKED`.\n\n## API Impact\n\n- [x] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n\n## Test Plan\n\n`testLoanSetFrozenBroker` in `LoanCoverFreezeAuth_test.cpp` runs `LoanSet` with a regular freeze, a deep freeze and an MPT lock on the broker pseudo-account and on the broker owner, with and without `fixLendingProtocolV1_2`.",
+    "user": "gregtatcam",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-10T11:36:15Z",
+    "merged_at": "2026-12-10T20:58:52Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8905?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-10T11:39:07Z"
+      }
+    ],
+    "reviews_count": 4,
+    "reviews": [
+      {
+        "user": "ripple-ai-reviewer[bot]",
+        "state": "APPROVED",
+        "body": "No issues found.\n\n<!-- review-fingerprint:02562c6643b59a21 -->"
+      },
+      {
+        "user": "Tapanito",
+        "state": "APPROVED",
+        "body": ""
+      },
+      {
+        "user": "tyalymov",
+        "state": "APPROVED",
+        "body": "LGTM"
+      }
+    ]
+  },
+  {
+    "pr_number": 8543,
+    "branch_name": "clang_tidy_23_small_checks",
+    "title": "chore: Fix less frequent clang-tidy v23 checks",
+    "body": "<!--\r\nThis PR template helps you write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR. This avoids redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n\r\n7 checks are not worth fixing separately, so they are combined here.\r\n\r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting into multiple PRs.\r\nIf there is a relevant task or issue, please link it here.\r\n-->\r\n\r\n## Context of Change\r\n\r\n<!--\r\nPlease include the context of a change.\r\nIf a bug fix, when was the bug introduced? What was the behavior?\r\nIf a new feature, why was this architecture chosen? What were the alternatives?\r\nIf a refactor, how is this better than the previous implementation?\r\n\r\nIf there is a spec or design document for this feature, please link it here.\r\n-->\r\n\r\n## API Impact\r\n\r\n<!--\r\nPlease check [x] relevant options, delete irrelevant ones.\r\n\r\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\r\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\r\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\r\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\r\n-->\r\n\r\n- [ ] Public API: New feature (new methods and/or new fields)\r\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\r\n- [ ] `libxrpl` change (any change that may affect `libxrpl` or de",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-10-09T11:57:19Z",
+    "merged_at": "2026-12-10T19:15:34Z",
+    "labels": [
+      "Ready to merge",
+      "Clang-tidy"
+    ],
+    "comments_count": 12,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8543?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `81.72414%` with `53 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8543?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_te",
+        "created_at": "2026-10-09T11:59:57Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-10-09T17:01:22Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-10-09T21:45:51Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-10-12T13:04:45Z"
+      },
+      {
+        "user": "ximinez",
+        "body": "Let's hold off on these large \"chore\" PRs with high potential to introduce conflicts for now.",
+        "created_at": "2026-10-12T18:28:25Z"
+      }
+    ],
+    "reviews_count": 9,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nIt touches numerous consensus-critical transaction, ledger, and networking paths, warranting final human and CI validation despite being primarily "
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nIts broad reach across consensus-critical transaction, ledger, networking, and RPC paths warrants final human and CI validation.\n\n**0 open findings"
+      },
+      {
+        "user": "godexsoft",
+        "state": "APPROVED",
+        "body": ":rage2: "
+      }
+    ]
+  },
+  {
+    "pr_number": 8809,
+    "branch_name": "fix/house-rules",
+    "title": "fix: Apply house rules",
+    "body": "## High Level Overview of Change\n\nFixes code in accordance with [house rules](docs/cpp/guidelines.md).\n\n## Context of Change\n\nGeneral time to time gardening efforts.\n\n## API Impact\n\nN/A",
+    "user": "godexsoft",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-02T00:26:47Z",
+    "merged_at": "2026-12-10T17:24:41Z",
+    "labels": [],
+    "comments_count": 3,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8809?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `84.74576%` with `9 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8809?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_ter",
+        "created_at": "2026-12-02T00:30:17Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-12-09T01:00:07Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-12-10T15:11:46Z"
+      }
+    ],
+    "reviews_count": 10,
+    "reviews": [
+      {
+        "user": "godexsoft",
+        "state": "COMMENTED",
+        "body": "Some nits to fix"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nSeveral assertion descriptions contradict the expected conditions or erase distinct overload identities, violating Antithesis contract-naming rules"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe rename leaves the namespace-free naming explanation and its reference in docs/cpp/antithesis.md inconsistent with the new name.\n\n<details open>"
+      }
+    ]
+  },
+  {
+    "pr_number": 8906,
+    "branch_name": "publish_more_sanitizer_packages",
+    "title": "ci: Build & publish more sanitizer packages",
+    "body": "<!--\r\nThis PR template helps you write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR. This avoids redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n\r\n- Sanitizer builds (ASan, UBSan) now cover both compilers (gcc and clang) and both build types (Debug and Release)\r\n- Plain PRs still build no sanitizer jobs\r\n- **Debug:** `ubuntu-{gcc,clang}-debug-amd64-{asan,ubsan}` now run on `ready_to_merge`, `merge_group` and `push`, not only nightly and manual runs\r\n  - They take 10\u201316 min (median of past nightlies), shorter than the ~26 min coverage job, so merges shouldn't get noticeably slower\r\n- **Release + packaging:** added gcc to the packaged Debian sanitizer config\r\n  - New published DEB packages: `xrpld-gcc-release-asan` and `xrpld-gcc-release-ubsan`, next to the existing clang ones\r\n  - Debug builds can't be packaged, and Ubuntu has no packaging image\r\n- `package/README.md`: the list of package variants is now a table\r\n- The test fix is a GCC Debug UBSan compiler bug, I worked around it, without losing test meaning\r\n\r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting into multiple PRs.\r\nIf there is a relevant task or issue, please link it here.\r\n-->\r\n\r\n## Context of Change\r\n\r\n<!--\r\nPlease include the context of a change.\r\nIf a bug fix, when was the bug introduced? What was the behavior?\r\nIf a new feature, why was this architecture chosen? What were the alternatives?\r\nIf a refactor, how is this better than the previous implementat",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-10T12:35:43Z",
+    "merged_at": "2026-12-10T16:59:13Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial",
+      "Full CI"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8906?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-10T12:38:29Z"
+      }
+    ],
+    "reviews_count": 4,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues are reported for the expanded sanitizer CI coverage and Debian package variants.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary"
+      },
+      {
+        "user": "godexsoft",
+        "state": "APPROVED",
+        "body": ":rage1: "
+      },
+      {
+        "user": "bthomee",
+        "state": "APPROVED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8889,
     "branch_name": "mvadari/unreachable-guideline",
     "title": "docs: Say that repeated preclaim checks in doApply are unreachable",
@@ -1706,240 +1957,6 @@
         "user": "mvadari",
         "state": "APPROVED",
         "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8638,
-    "branch_name": "fix/asbool-union-member",
-    "title": "fix: Read correct union member in Json::Value::asBool",
-    "body": "## Summary\r\n`json::Value::asBool()` read the signed `intVal` union member for `UInt` values. The type-tag constructor `Value(ValueType::UInt)` also initialized `intVal`, even though every `UInt` reader uses `uintVal`. Reading the inactive union member is undefined behavior. This change reads `uintVal` in `asBool()` and initializes `uintVal` in the constructor's `UInt` case.\r\n\r\nOn mainstream platforms `int` and `unsigned` have the same width, and both members are zero after construction, so the observable results are unchanged. This is a UB-correctness fix, not a behavior change. The added test provides coverage rather than a fail-before/pass-after guard.\r\n\r\nAdds `TEST(JsonValue, as_bool)` to the existing gtest suite (`src/tests/libxrpl/json/Value.cpp`). It covers `asBool()` across all value types, including non-empty arrays and objects, `kMaxUInt`, and values built with `Value(ValueType::Int)` and `Value(ValueType::UInt)`.\r\n\r\nFixes #7508.\r\n\r\n## Context\r\nSupersedes #7684 by @rick-mingyu-liu, who wrote the original fix and test, is credited as co-author, and confirmed on #7684 that this can proceed. This version applies the review feedback from #7684: no license header (per @mvadari), and non-empty array and object cases. Following review here, the constructor's `UInt` case now initializes `uintVal`, and the test lives in the gtest suite rather than a new Beast suite (CONTRIBUTING.md).\r\n\r\n## Type of change\r\n- [x] Bug fix (non-breaking change which fixes an issue)\r\n\r\n## Test\r\n- `./xrpl_tests --gtest_filter='JsonValue.*'`: 42 tests passed, including `JsonValue.as_bool`.\r\n- Full `./xrpl_tests`: 1226 passed, 0 failed, 1 pre-existing skip (`SHAMapSyncTest.invalid_state_survives_concurrent_set_immutable`).\r\n- `./xrpld --unittest=xrpl.rpc,xrpl.protocol`: 68 suites, 439 cases, 0 failures.",
-    "user": "hmalinski",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-24T03:38:30Z",
-    "merged_at": "2026-11-04T16:31:04Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 3,
-    "comments": [
-      {
-        "user": "mvadari",
-        "body": "If there are any changes to RPC users, please also update the API changelog",
-        "created_at": "2026-11-03T20:25:53Z"
-      },
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8638?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-11-03T20:37:47Z"
-      },
-      {
-        "user": "hmalinski",
-        "body": "I don't believe an API changelog entry is needed \u2014 this is an internal correctness fix with no RPC-visible behavior change. `Json::Int` and `Json::UInt` occupy the same 4-byte slot in the `ValueHolder` union, and `x != 0` gives the same answer whether those bits are read as signed or unsigned (zero stays zero; every nonzero pattern, including values above `INT_MAX`, stays nonzero). The change just makes the `UInt` cases read and initialize the active union member instead of the inactive one (tec",
-        "created_at": "2026-11-03T22:04:36Z"
-      }
-    ],
-    "reviews_count": 8,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe type-tag constructor still initializes signed storage for unsigned values, leaving an inactive union-member read in the updated conversion path"
-      },
-      {
-        "user": "hmalinski",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "hmalinski",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 7729,
-    "branch_name": "fix-7506-noripple-check-load-type",
-    "title": "fix: Set load type for noripple_check handler",
-    "body": "## High Level Overview of Change\r\n\r\nThis change updates the `noripple_check` RPC handler to assign `Resource::feeMediumBurdenRPC` to `context.loadType`.\r\n\r\nThe handler can iterate through trust lines using the configured limit and may optionally generate transaction recommendations, so it should use a medium burden RPC load charge instead of falling back to the default reference RPC charge.\r\n\r\nFixes #7506\r\n\r\n### Context of Change\r\n\r\nThe `noripple_check` handler previously did not set `context.loadType`, which caused the request to use the default `feeReferenceRPC` cost.\r\n\r\nThis handler performs work comparable to other paginated account RPC handlers because it can scan multiple trust lines and optionally build transaction JSON for problematic lines. Assigning `Resource::feeMediumBurdenRPC` makes the load charge better match the amount of work performed by the handler.\r\n\r\n### API Impact\r\n\r\n- [ ] Public API: New feature (new methods and/or new fields)\r\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\r\n- [ ] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\r\n- [ ] Peer protocol change (must be backward compatible or bump the peer protocol version)",
-    "user": "BraedonKlock",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-07-06T12:56:28Z",
-    "merged_at": "2026-11-04T16:31:04Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 7,
-    "comments": [
-      {
-        "user": "ximinez",
-        "body": "Hi @BraedonKlock. Thank you for your contributions! We really appreciate them. At this point, we ask that you hold off on submitting any more until we've had a chance to review the current batch. There is a not insignificant engineer overhead for each review, and it may take some time to get caught up. Too many PRs can make that harder. When we've gotten down to 3 open or fewer, feel free to create more!\r\n\r\nIn the meantime, you can open \"Draft\" PRs so that changes will be ready to go once we're ",
-        "created_at": "2026-07-06T23:58:09Z"
-      },
-      {
-        "user": "BraedonKlock",
-        "body": "Thank you @ximinez  for the clarification! I really appreciate the feedback. I completely understand. I'll hold off on opening additional ready for review PRs until my open count is down to three or fewer. In the meantime, I'll continue working locally and use draft PRs if appropriate. Thanks again!",
-        "created_at": "2026-07-07T00:52:44Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-09-15T01:08:27Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "\u26a0\ufe0f This PR contains unsigned commits. To get your PR merged, please sign them. \u26a0\ufe0f\n\nIf only the most recent commit is unsigned, you can run:\n1. Amend the commit: `git commit --amend --no-edit -n -S`\n2. Overwrite the commit: `git push --force-with-lease`\n\nIf multiple commits are unsigned, you can run:\n1. Go into interactive rebase mode: `git rebase --interactive HEAD~<NUM_OF_COMMITS>`, where `NUM_OF_COMMITS` is the number of most recent commits that will be available to edit.\n2. Change \"pick\" to \"",
-        "created_at": "2026-09-20T20:20:09Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-09-20T20:20:10Z"
-      }
-    ],
-    "reviews_count": 8,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "## Pull request overview\n\nUpdates the `noripple_check` RPC handler to apply an appropriate resource/load charge, aligning it with other potentially paginated account RPC handlers that can scan many tr"
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "### \ud83d\udfe1 Changes recommended\n\nThe new `Resource::kFeeMediumBurdenRpc` usage appears to be missing a direct `<xrpl/resource/Fees.h>` include (risking a build break) and the loadType is set before basic pa"
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "### \ud83d\udfe1 Changes recommended\n\nThe new `loadType` assignment is placed at function entry, causing even immediately-invalid requests to be charged at the medium-burden rate, which deviates from the establi"
-      }
-    ]
-  },
-  {
-    "pr_number": 6841,
-    "branch_name": "fix/6801-simulate-fee-heavy-burden",
-    "title": "fix: Update simulate RPC hander to charge `feeHeavyBurdenRPC`",
-    "body": "## High Level Overview of Change\r\n\r\nFix `simulate` RPC handler charging `feeMediumBurdenRPC` despite performing the equivalent work of `sign`/`sign_for`, which correctly charge `feeHeavyBurdenRPC`.\r\n\r\nFixes #6801\r\n\r\n### Context of Change\r\n\r\n**Bug** \u2014 present since the `simulate` endpoint was introduced.\r\n\r\n`doSimulate` performs full transaction execution: it autofills fields, parses JSON into an `STTx`, creates a copy of the open view, and runs the transaction through `TxQ::apply` including all `preclaim`/`doclaim`/`apply` logic. This is substantially more work than the `submit tx_blob` path (which merely deserializes and queues), yet `simulate` was charged at the same medium burden level.\r\n\r\nBy contrast, `sign` and `sign_for` \u2014 which perform signing logic plus similar transaction processing \u2014 correctly charge `feeHeavyBurdenRPC`. Charging only `feeMediumBurdenRPC` for `simulate` allows more requests before rate-limiting kicks in relative to the actual CPU/memory cost, enabling a partial denial-of-service by exhausting server resources disproportionately per resource charge unit.\r\n\r\n**Root cause:** `src/xrpld/rpc/handlers/transaction/Simulate.cpp:286` set `context.loadType = Resource::feeMediumBurdenRPC`.\r\n\r\n### Before / After\r\n\r\n| Handler | Work performed | Charge (before) | Charge (after) |\r\n|---------|----------------|-----------------|----------------|\r\n| `submit` (tx_blob) | Deserialize + queue | `feeMediumBurdenRPC` | \u2014 |\r\n| `sign` / `sign_for` | Sign + full tx processing | `feeHeavyBurdenRPC` | \u2014 |\r\n| `simulate` | Autofill + parse + OpenView copy + full `TxQ::apply` | `feeMediumBurdenRPC` \u274c | `feeHeavyBurdenRPC` \u2705 |\r\n\r\n### API Impact\r\n\r\n- [ ] Public API: New feature (new methods and/or new fields)\r\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\r\n- [ ] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\r\n- [ ] Peer protocol change (must be backward compatible or bump the p",
-    "user": "shortthefomo",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-04-09T21:41:58Z",
-    "merged_at": "2026-11-04T14:53:32Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 6,
-    "comments": [
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-04-17T17:10:33Z"
-      },
-      {
-        "user": "godexsoft",
-        "body": "We recently merged a refactor to `develop` that enables clang-tidy's `readability-identifier-naming`. Your branch now has heavy conflicts that are largely mechanical. Below is a workflow that aligns your branch's naming with develop _before_ merging, which should minimize the merge conflicts.\n\n## One-time setup\n\nIf you don't already have clang-tidy working in your env, on macOS:\n\n```bash\nbrew install llvm@21\n# Follow brew's hint to put $(brew --prefix llvm@21)/bin on PATH so run-clang-tidy is fo",
-        "created_at": "2026-05-04T14:24:14Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-05-19T10:53:01Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-06-09T15:27:25Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-08-06T05:01:38Z"
-      }
-    ],
-    "reviews_count": 9,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "## Pull request overview\n\nAdjusts RPC resource accounting so the `simulate` handler is charged proportionately to the work it performs (full transaction execution), aligning it with `sign`/`sign_for` "
-      },
-      {
-        "user": "shortthefomo",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "shortthefomo",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8037,
-    "branch_name": "fix-quality-ceilout-typo",
-    "title": "fix: Fix typo in Quality::ceilOut<TAmounts> template (ceil_TAmounts_helper -> ceilTAmountsHelper)",
-    "body": "Fixes a one word typo in the templated overload of `Quality::ceilOut<TAmounts<In, Out>>`: the call `ceil_TAmounts_helper(...)` is renamed to `ceilTAmountsHelper(...)` to match the private helper actually declared and defined in `Quality.h` (the sibling templates `ceilIn`, `ceilInStrict` and `ceilOutStrict` already use the correct spelling).\n\nThe template is currently never instantiated (existing callers resolve to the STAmount overload), so this changes no behavior today. It only ensures the typed overload compiles when someone starts using it.\n\nNo behavior change.\n\n\nFixes #8036",
-    "user": "Krypto-Whitehat",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-08-15T10:50:39Z",
-    "merged_at": "2026-11-04T01:24:46Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 6,
-    "comments": [
-      {
-        "user": "github-actions[bot]",
-        "body": "\u26a0\ufe0f This PR contains unsigned commits. To get your PR merged, please sign them. \u26a0\ufe0f\n\nIf only the most recent commit is unsigned, you can run:\n1. Amend the commit: `git commit --amend --no-edit -n -S`\n2. Overwrite the commit: `git push --force-with-lease`\n\nIf multiple commits are unsigned, you can run:\n1. Go into interactive rebase mode: `git rebase --interactive HEAD~<NUM_OF_COMMITS>`, where `NUM_OF_COMMITS` is the number of most recent commits that will be available to edit.\n2. Change \"pick\" to \"",
-        "created_at": "2026-08-15T10:50:48Z"
-      },
-      {
-        "user": "Krypto-Whitehat",
-        "body": "@mvadari can you please recheck it and confirm",
-        "created_at": "2026-08-20T01:28:16Z"
-      },
-      {
-        "user": "mvadari",
-        "body": "@Krypto-Whitehat is this ready to merge?",
-        "created_at": "2026-11-03T20:30:26Z"
-      },
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8037?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-11-03T20:46:56Z"
-      },
-      {
-        "user": "mvadari",
-        "body": "@Krypto-Whitehat please fix the PR title to match the expected format (in this case, `fix: Verb ....`)",
-        "created_at": "2026-11-03T21:46:33Z"
-      }
-    ],
-    "reviews_count": 3,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "### \ud83d\udfe2 Approval recommended\n\nThe change is a straightforward typo fix that aligns with existing helpers and introduces no behavioral changes.\n\n<details>\n<summary>Pull request overview</summary>\n\nFixes "
-      },
-      {
-        "user": "mvadari",
-        "state": "APPROVED",
-        "body": ""
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nA moderate active finding remains because the typed `ceilOut` overload lacks a focused test or compile-time instantiation, so the misspelled identi"
       }
     ]
   }
