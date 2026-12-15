@@ -1,5 +1,136 @@
 [
   {
+    "pr_number": 8813,
+    "branch_name": "chore/nodestore-bench-followups",
+    "title": "chore: Nodestore bench followups",
+    "body": "## High Level Overview of Change\n\nResolves the remaining review comments on the NodeStore benchmark suite from #7317. Closes #7842.\n\nMost of the comments had already been addressed in `develop` by #7884, #7888 and later chore PRs. These had not:\n\n- **Shared `RunState`.** `Backend.cpp` and `Database.cpp` each had their own copy of the per-run state struct. It is now one `RunState<Harness>` template in `NodeStoreBench.h`, with Doxygen member docs and a `release()` method. `Database.cpp` used to reset only the harness after each run, which kept the last pool, missing-key and shuffle vectors in memory for the rest of the process. It now calls `release()` like `Backend.cpp`.\n- **No heap allocation for the harness.** `RunState::harness` is now `std::optional<Harness>` instead of `std::unique_ptr<Harness>`. The harness is rebuilt with `emplace()` on every run, so it doesn't need to live on the heap.\n- **Explicitly non-copyable harnesses.** `BackendHarness` and `DatabaseHarness` now delete their copy constructor and copy assignment. The `std::unique_ptr` member already made them non-copyable implicitly; this makes it explicit.\n- **`Database.cpp` brought in line with `Backend.cpp`.**\n  - The Mixed workload's hard-coded `index % 5` now uses `kMissRatio`, which moved into the shared header.\n  - Structured bindings are `auto const&`.\n- **`sliceFixedBatches` uses ranges** (`views::iota | views::transform | ranges::to<std::vector>`). `views::chunk` would fit better, but libc++ doesn't implement it yet.\n- **Small clang-tidy cleanups** (`misc-include-cleaner`, `readability-redundant-typename`):\n  - Removed the `base_uint.h` includes from both benchmark `.cpp` files, since `RunState` now lives in the header.\n  - Removed the unused `Scheduler.h` include from the header.\n  - Removed a redundant `typename` in `rngcpy`.\n\nAlready addressed in `develop` (no change in this PR):\n\n- Benchmarks are built by default.\n- `src/benchmarks` is excluded from coverage.\n- `XrplAddBenchmark.cmake` has ",
+    "user": "godexsoft",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-02T15:48:25Z",
+    "merged_at": "2026-12-15T15:53:59Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 5,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8813?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-02T15:51:08Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-12-10T23:18:09Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-12-11T21:59:53Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-12-14T19:07:03Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-12-15T13:47:19Z"
+      }
+    ],
+    "reviews_count": 11,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThere are no active review issues for the NodeStore benchmark cleanup.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What changed in this PR</"
+      },
+      {
+        "user": "mathbunnyru",
+        "state": "APPROVED",
+        "body": ""
+      },
+      {
+        "user": "mathbunnyru",
+        "state": "APPROVED",
+        "body": ""
+      }
+    ]
+  },
+  {
+    "pr_number": 8940,
+    "branch_name": "clang-tidy-header-filter",
+    "title": "build: Check all non-system headers with clang-tidy",
+    "body": "## High Level Overview of Change\n\nInclude the generated cxxbridge headers with `-isystem` (`SYSTEM ON` on the `*_cxxbridge` targets), and set `HeaderFilterRegex` to every non-system header.\n\n## Context of Change\n\nSince the rename, the CI checkout is `/__w/xrpld/xrpld`, so the old filter (any folder named `xrpl`, `xrpld`, `test` or `tests`) selected every header. Every third-party include is already `-isystem`, so the only header that should not be checked was the generated `rs_hello_world_cxxbridge/lib.h` (#8928).\n\nThis is an alternative to #8931, which lists the repository folders in the filter instead. This approach is better because:\n\n- It does not depend on the checkout path at all. With #8931, a checkout at `~/src/xrpld` still selects every header.\n- It fixes the cause: the generated header becomes a system header, so compiler warnings skip it as well, and so will the headers of crates added later.\n- It needs no list of folders that has to be kept up to date. A header in a new folder gets checked instead of being skipped without notice. Headers under `src/benchmarks` stay checked, the same as the `.cpp` files there.\n\nThe selected headers are the same set that CI has checked since the rename. With `HeaderFilterRegex: '.*'` and no `corrosion_generated` exclusion, `RustInterop.cpp` gives 16 findings in `lib.h` before this change and none after it. `ExcludeHeaderFilterRegex` now keeps only the `add_module` symlinks (to avoid applying fixes twice, #8636). The other entries no longer exclude anything that clang-tidy checks: the cxxbridge and protobuf headers are system headers for the checked files, and the `protocol_autogen` headers are only reached via the symlinks.\n\nCloses: #8931\n\n## API Impact\n\nNo API impact.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n\n",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-15T12:57:19Z",
+    "merged_at": "2026-12-15T15:03:03Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8940?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-15T12:59:37Z"
+      }
+    ],
+    "reviews_count": 2,
+    "reviews": [
+      {
+        "user": "bthomee",
+        "state": "APPROVED",
+        "body": ""
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThere are no active review issues for the clang-tidy header-checking changes.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What changed in th"
+      }
+    ]
+  },
+  {
+    "pr_number": 8926,
+    "branch_name": "chore/ignore-format-changes-git",
+    "title": "chore: Add more clang-tidy commits to git-blame-ignore-revs",
+    "body": "## High Level Overview of Change\n\nAdds 10 more commits to `.git-blame-ignore-revs`. Each is a large, mechanical clang-tidy fix that would otherwise clutter `git blame`:\n\n- chore: Fix misc-const-correctness (#8546)\n- chore: Enable clang-tidy v21 new checks (#7031)\n- chore: Enable clang-tidy modernize-use-nodiscard check (#7015)\n- chore: Enable clang-tidy modernize checks (#6975)\n- chore: Enable clang-tidy include cleaner (#6947)\n- chore: Enable clang-tidy readability checks (#6930)\n- chore: Enable clang-tidy `coreguidelines` checks (#6698)\n- chore: Enable clang-tidy misc checks (#6655)\n- refactor: Enable more clang-tidy readability checks (#6595)\n- refactor: Add simple clang-tidy readability checks (#6556)\n\n## Context of Change\n\nEach of these commits turned on one or more clang-tidy checks and applied the fixes across 100\u2013730 files. The fixes include `const`, `[[nodiscard]]`, braces around statements, `std::scoped_lock`, nested namespaces, `enum class`, include cleanup and default member initializers. None of these changes is useful when reading blame.\n\nThe entries follow the file's existing reverse-chronological order, based on their position in `develop` history.\n\nCommits left out on purpose:\n- The small, targeted clang-tidy commits, such as the single-check `bugprone-*` PRs, the performance checks (#6648) and the unchecked-optional fixes (#6979, #6502). They often contain real behavior fixes, and they are too small to clutter blame.\n- #8026, which adds new pre-commit scripts alongside the gtest renames.\n- Commits that only change tooling or config.\n\n## API Impact\n\nNone. Only `.git-blame-ignore-revs` changes.",
+    "user": "godexsoft",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-14T14:00:46Z",
+    "merged_at": "2026-12-15T14:42:26Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 0,
+    "comments": [],
+    "reviews_count": 3,
+    "reviews": [
+      {
+        "user": "mathbunnyru",
+        "state": "APPROVED",
+        "body": ""
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\n.git-blame-ignore-revs hides two substantive fixes from git blame: #6655 corrects PeerFinder config equality, and #7031 corrects the delegate test\u2019"
+      },
+      {
+        "user": "mvadari",
+        "state": "APPROVED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8928,
     "branch_name": "bthomee/clang-tidy-xrpld-checkout",
     "title": "ci: Keep generated Rust headers out of clang-tidy",
@@ -1671,180 +1802,6 @@
         "user": "copilot-pull-request-reviewer[bot]",
         "state": "COMMENTED",
         "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues are reported for the change extending spelling checks to CMake files.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>Wh"
-      }
-    ]
-  },
-  {
-    "pr_number": 8740,
-    "branch_name": "c_sanitizers",
-    "title": "build: Add sanitizers to C libraries too",
-    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\nConan has separate C and C++ flags, and we only added sanitizer flags to C++ dependencies, which is clearly a bug.\n\n<!--\nPlease include a summary of the changes.\nThis may be a direct input to the release notes.\nIf too broad, please consider splitting into multiple PRs.\nIf there is a relevant task or issue, please link it here.\n-->\n\n## Context of Change\n\n<!--\nPlease include the context of a change.\nIf a bug fix, when was the bug introduced? What was the behavior?\nIf a new feature, why was this architecture chosen? What were the alternatives?\nIf a refactor, how is this better than the previous implementation?\n\nIf there is a spec or design document for this feature, please link it here.\n-->\n\n## API Impact\n\n<!--\nPlease check [x] relevant options, delete irrelevant ones.\n\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\n-->\n\n- [ ] Public API: New feature (new methods and/or new fields)\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\n- [ ] `libxrpl` change (any change that may affect `libxrpl` or de",
-    "user": "mathbunnyru",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-11-19T18:48:58Z",
-    "merged_at": "2026-11-20T19:37:29Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8740?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-11-19T18:52:15Z"
-      }
-    ],
-    "reviews_count": 10,
-    "reviews": [
-      {
-        "user": "bthomee",
-        "state": "APPROVED",
-        "body": ""
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThere are no active review issues for the change extending sanitizer instrumentation and package-ID tracking to C dependencies.\n\n**No open issues*"
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThe changes extending sanitizer coverage to C dependencies have no active review issues.\n\n**No open issues** \ud83c\udf89\n\n<sub>Review effort: Balanced</sub>"
-      }
-    ]
-  },
-  {
-    "pr_number": 8738,
-    "branch_name": "resilient_ubuntu_install",
-    "title": "ci: Make ubuntu resilient to (archive|security).ubuntu.com failure",
-    "body": "<!--\r\nThis PR template helps you write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR. This avoids redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n\r\nFall back to the Azure Ubuntu mirror when installing test packages on Ubuntu.\r\nI tried to add mirrorlist, but apt hangs instead of failing, if the first mirror is down.\r\n\r\nDebian\u2019s mirrors already have the redundancy Ubuntu\u2019s lacked, so they are not changed.\r\n\r\nThe scheduled package test failed on every Ubuntu image because Canonical's `archive.ubuntu.com` and `security.ubuntu.com` were unreachable. The packages themselves were fine.\r\n\r\nChanges to the DEB install test:\r\n\r\n- **Fail early on mirror errors:** `apt-get update` now runs with `--error-on=any`. Previously it only warned when it couldn't download anything, and the failure showed up later as a misleading \"unmet dependencies\" error.\r\n- **Mirror fallback on Ubuntu:** downloads get 60 seconds. If they fail or time out, the step shows a warning, switches to `azure.archive.ubuntu.com` (the mirror GitHub's own runners use), and downloads again.\r\n- **Install only after downloading:** packages are downloaded first and installed in a separate command, so the timeout never interrupts dpkg. Debian images keep the old behaviour, with no time limit and no fallback.\r\n- **apt retries on every DEB image:** apt now retries failed downloads on all DEB images instead of only Debian 11.\r\n\r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting i",
-    "user": "mathbunnyru",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-11-19T14:57:51Z",
-    "merged_at": "2026-11-19T18:29:58Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial",
-      "Merge CI"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8738?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-11-19T14:59:58Z"
-      }
-    ],
-    "reviews_count": 6,
-    "reviews": [
-      {
-        "user": "bthomee",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "mathbunnyru",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe APT update uses an unsupported option on Ubuntu 20.04, blocking package tests and publishing, while the retry can fail on Ubuntu 24.04\u2019s missin"
-      }
-    ]
-  },
-  {
-    "pr_number": 8721,
-    "branch_name": "Remove_static_libgcc_flag",
-    "title": "build: Link libgcc dynamically to avoid std::call_once failures",
-    "body": "## High Level Overview of Change\n\nStop linking libgcc statically on Linux. `-static-libstdc++` stays.\n\n- `cmake/XrplCompiler.cmake`: drop `-static-libgcc` from the `static` link options.\n- `crates/.cargo/config.toml`: drop the Linux `-static-libgcc` rustflags.\n- `crates/CMakeLists.txt`, `.gersemi/definitions.cmake`: remove `_unlink_libgcc_s`, which stripped `gcc_s` from Corrosion's link interface.\n- `conan/profiles/default`: drop `-static-libgcc` from the build-context tool link flags.\n- CI \"Check linking (Linux)\" now only requires libstdc++ to be static, and is renamed to \"Check `libstdc++` is statically linked (Linux)\".\n- `docs/build/nix.md` updated accordingly.\n\n## Context of Change\n\nWith `-static-libgcc`, an exception thrown from a `std::call_once` callable hangs or crashes the process, depending on the glibc version. Throwing from the callable is valid and must propagate to the caller.\n\nThere are two separate bugs:\n\n- **Two unwinders (fixed here).** With `-static-libstdc++ -static-libgcc`, `throw` uses the libgcc unwinder linked into the binary. glibc still `dlopen`s the shared `libgcc_s.so.1` for the personality routine of its own frames. When an unwind crosses a glibc frame with a cleanup handler (such as `pthread_once`), glibc calls the shared copy's `_Unwind_SetGR` on a context built by the static copy. The shared copy's register-size table was never initialized, so `gcc_assert` aborts the process with no message. Either flag alone is fine; only the combination breaks. So `libgcc_s.so.1` was already a hidden runtime dependency of the \"static\" binaries: glibc refuses to unwind without it.\n- **glibc BZ #18435 (fixed by #8722).** Before glibc 2.34, `pthread_once` registered its flag-reset cleanup only for thread cancellation, so a C++ exception skipped it and every later caller hangs. #8722 moves the Nix toolchain to glibc 2.34. The glibc fix is also what exposes the first bug, since the cleanup becomes visible to the unwinder. This PR must therefore land befo",
-    "user": "kuznetsss",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-11-12T15:29:24Z",
-    "merged_at": "2026-11-19T15:41:59Z",
-    "labels": [
-      "Ready to merge",
-      "Merge CI"
-    ],
-    "comments_count": 2,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8721?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-11-12T15:35:22Z"
-      },
-      {
-        "user": "kuznetsss",
-        "body": "> Where do we verify this?\n\nIt is verified in CI on every Linux job:\n\n- `bin/nix/check-build-context-runtime.sh` (run from `.github/actions/build-deps/action.yml`) runs `ldd` on every Nix-linked binary in the build-context packages and fails if anything resolves from `/nix/store` outside a `glibc` output. So `libgcc_s.so.1` coming from the GCC runtime would fail the job. `tools.build:exelinkflags` is part of the package ID, so this PR rebuilds those tools with dynamic libgcc and the check runs o",
-        "created_at": "2026-11-18T16:13:37Z"
-      }
-    ],
-    "reviews_count": 7,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nRuntime validation is needed to establish std::call_once exception propagation/retry and libgcc_s unwinder compatibility for retargeted release bin"
-      },
-      {
-        "user": "mathbunnyru",
-        "state": "CHANGES_REQUESTED",
-        "body": "You say `libgcc_s.so.1` resolves from the pinned `glibc` output, which bundles it and comes before the GCC runtime in RUNPATH.\r\n\r\nWhere do we verify this?\r\nWe shouldn't depend on GCC runtime and this "
-      },
-      {
-        "user": "mathbunnyru",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8627,
-    "branch_name": "batch-mem",
-    "title": "perf: Avoid memory allocations during Batch preflight checks",
-    "body": "## High Level Overview of Change\n\nRemove the per-insertion heap allocations from `Batch::preflight`. The duplicate-inner-transaction and duplicate-sequence/ticket checks used an `std::unordered_set` and an `std::unordered_map` of `std::unordered_set`s; they are now `std::flat_set`s backed by a `boost::container::small_vector` sized to `kMaxBatchTxCount`, so neither container ever leaves inline storage.\n\n## Context of Change\n\n`Batch::preflight` runs for every submitted and relayed Batch, including those about to be rejected, and the two containers it used allocate per node (and, for the map, per distinct account) to hold at most eight entries. The map of sets is flattened to a set of `(account, sequence-or-ticket)` pairs: pair membership was the only query, and the preceding `temSEQ_AND_TICKET` checks already guarantee exactly one of `Sequence` and `TicketSequence` is set, so the two insert sites collapse into one. Sequences and tickets keep sharing one key space per account, and the checks run at the same point in the per-inner loop, so every result code is unchanged. No amendment is needed.\n\n## API Impact\n\n- [ ] Public API: New feature (new methods and/or new fields)\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\n- [x] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n- [ ] Peer protocol change (must be backward compatible or bump the peer protocol version)\n\nThe change is internal to `Batch::preflight`; no `libxrpl` interface changes.\n\n## Before / After\n\n1. Improvement to existing functionality.\n2. Memory allocation behavior of `Batch::preflight`; transaction results are unchanged.\n3. Preflight of Batch transactions on the submit and relay paths (`checkValidity`, `TxQ::apply`, ledger building).\n4. No effect on concurrent processing: no locks, threads, or async work are involved.\n\n## Test Plan\n\nExisting `xrpl.app.Batch` unit tests, which assert the `temREDUNDANT` and `temSEQ_A",
-    "user": "nbougalis",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-21T04:09:44Z",
-    "merged_at": "2026-11-11T23:46:18Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 2,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8627?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-21T04:12:15Z"
-      },
-      {
-        "user": "mvadari",
-        "body": "@nbougalis is this ready to merge?",
-        "created_at": "2026-11-04T23:15:41Z"
-      }
-    ],
-    "reviews_count": 9,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nThe bounded container changes preserve validation behavior, with only an optional comment correction remaining.\n\n<details open>\n<summary><strong>1"
-      },
-      {
-        "user": "mvadari",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "nbougalis",
-        "state": "COMMENTED",
-        "body": ""
       }
     ]
   }
