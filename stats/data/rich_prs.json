@@ -1,5 +1,101 @@
 [
   {
+    "pr_number": 8942,
+    "branch_name": "clang-tidy-skip-generated",
+    "title": "ci: Keep clang-tidy off all generated sources",
+    "body": "## High Level Overview of Change\n\nCopy the no-checks `.clang-tidy` (moved from `crates/` to `cmake/generated.clang-tidy`) next to the generated protobuf sources, as was already done for the cxxbridge sources. Then run clang-tidy on the whole compile database instead of filtering it with `include src tests`.\n\n## Context of Change\n\nFollow-up to #8940. The generated `xrpl.pb.cc` reaches `xrpl.pb.h` by a quoted include, so it is not a system header there. Running clang-tidy on `xrpl.pb.cc` gave 4421 findings; with this change the protobuf sources give none.\n\nEvery entry in the compile database is now either our code or generated code with checks disabled (protobuf, cxxbridge, and rpcspec, which ships its own `.clang-tidy`). So the `include src tests` filter is no longer needed. It was a regex on the full path, so it also matched every file for a checkout below a folder named `src`. `run-clang-tidy -p build -allow-no-checks` is now enough, locally and in CI.\n\nThe generated config is now `Checks: \"-*\"`: `-allow-no-checks` is needed anyway for the rpcspec sources, and CI, the pre-commit hook and the docs all pass it.\n\n## API Impact\n\nNo API impact.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-15T16:18:50Z",
+    "merged_at": "2026-12-15T17:38:10Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8942?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-15T16:21:00Z"
+      }
+    ],
+    "reviews_count": 2,
+    "reviews": [
+      {
+        "user": "bthomee",
+        "state": "APPROVED",
+        "body": ""
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues are reported for the clang-tidy changes extending generated-source exclusions and removing directory filters.\n\n**No open i"
+      }
+    ]
+  },
+  {
+    "pr_number": 8626,
+    "branch_name": "refactor/rpc-spec-handlers-F",
+    "title": "refactor: Migrate handlers to rpc-spec (F)",
+    "body": "## High Level Overview of Change\n\nMigrates `amm_info`, `book_offers` and `get_aggregate_price` onto `xrpl-rpc-spec` (bumped to 0.1.30), following the pattern of the earlier parts. Builds on #8613.\n\n## Context of Change\n\n- **`amm_info`:** the spec parses `asset`, `asset2`, `amm_account` and `account`. On xrpld it defers every field, so the handler still reports each error after it reads the ledger, in the same order and with the ledger fields.\n- **`book_offers`:** the spec parses and checks `taker_pays`, `taker_gets`, `taker`, `domain` and `limit`, and the hand-written checks are gone.\n- **`get_aggregate_price`:** the spec parses `oracles`, `base_asset`, `quote_asset`, `trim` and `time_threshold`. A bad `oracles` element is still reported after the ledger is read, with the ledger fields.\n- **CMake:** `amm_info`, `book_offers` and `get_aggregate_price` are added to the spec instantiations.\n\n## API Impact\n\nNo change to successful responses, and no change for `amm_info`. A request with a single problem returns the same error as before, with one exception:\n\n- `get_aggregate_price`: an `oracles` entry whose `account` is an array or an object now returns `invalidParams` instead of `internal`.\n\nA request with more than one problem may now report a different one (`API-CHANGELOG.md`). An invalid `ledger_hash` or `ledger_index` is reported first. For `book_offers`, `taker_pays` is checked in full before `taker_gets`, and every invalid parameter is reported before `tooBusy`, `lgrNotFound` and `badMarket`. For `get_aggregate_price`, an invalid `base_asset` is reported before a missing `quote_asset`.\n",
+    "user": "godexsoft",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-10-20T14:53:08Z",
+    "merged_at": "2026-12-15T17:35:57Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 10,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8626?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `96.99248%` with `4 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/xrpld/pull/8626?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XR",
+        "created_at": "2026-10-20T14:57:39Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-10-20T16:19:52Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-11-18T00:24:56Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-12-07T15:20:44Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-12-07T16:36:20Z"
+      }
+    ],
+    "reviews_count": 24,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nCompatibility across six public RPC methods depends on external parser behavior that remains unverified and needs human review.\n\n**No open issues**"
+      },
+      {
+        "user": "bthomee",
+        "state": "COMMENTED",
+        "body": "The PR description is still the one from #8613. It talks about `deposit_authorized` and the NFT offers handlers, but this PR migrates `amm_info`, `book_offers` and `get_aggregate_price`, and its API I"
+      },
+      {
+        "user": "mathbunnyru",
+        "state": "CHANGES_REQUESTED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8813,
     "branch_name": "chore/nodestore-bench-followups",
     "title": "chore: Nodestore bench followups",
@@ -1761,47 +1857,6 @@
         "user": "ximinez",
         "state": "CHANGES_REQUESTED",
         "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8759,
-    "branch_name": "mvadari/cspell-check-cmake",
-    "title": "ci: Check the cmake directory for spelling errors",
-    "body": "## High Level Overview of Change\n\nChecks `cmake/` with cspell. The directory was in `ignorePaths`; this removes it. `cmake/CodeCoverage.cmake` stays ignored because it is vendored from [bilke/cmake-modules](https://github.com/bilke/cmake-modules). Fixes the one real misspelling found (\"archictecture\" in `XrplSanity.cmake`) and allows 17 compiler, linker, and Windows library names with a `cspell:words` comment in the CMake files that use them.\n\n## Context of Change\n\ncspell never looked at the CMake files, so a typo in an error message (#8756 also fixes it) went unnoticed. The new words (`relro`, `Shlwapi`, and similar) are allowed with a `cspell:words` comment at the top of the file that uses them; only `Werror`, used in two files, is on the global list.\n\nThis is the first PR of a stack. The second PR disables compound-word matching.\n\n## API Impact\n\nNone.\n\n- [ ] Public API: New feature (new methods and/or new fields)\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\n- [ ] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n- [ ] Peer protocol change (must be backward compatible or bump the peer protocol version)\n\n## Test Plan\n\n`pre-commit run cspell --all-files` passes.\n",
-    "user": "mvadari",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-11-23T17:51:20Z",
-    "merged_at": "2026-11-23T23:44:17Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8759?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-11-23T17:53:54Z"
-      }
-    ],
-    "reviews_count": 7,
-    "reviews": [
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "No issues found.\n\n### \ud83e\udded Merge confidence: **82%** \u2014 no-regression estimate\n\n- \u26a0\ufe0f No test file touched (-10) \u2014 Production code changed and no test did.\n\n- \u26a0\ufe0f Inconclusive: Removing `cmake/**` from cspe"
-      },
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "No issues found.\n\n### \ud83e\udded Merge confidence: **77%** \u2014 no-regression estimate\n\n- \u26a0\ufe0f No test file touched (-10) \u2014 Production code changed and no test did.\n\n- \u26a0\ufe0f Inconclusive: Removing `cmake/**` from igno"
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues are reported for the change extending spelling checks to CMake files.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>Wh"
       }
     ]
   }
