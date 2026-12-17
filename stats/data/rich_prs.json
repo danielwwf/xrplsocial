@@ -1727,46 +1727,5 @@
         "body": ""
       }
     ]
-  },
-  {
-    "pr_number": 8799,
-    "branch_name": "mvadari/misc-cleanup",
-    "title": "refactor: Remove redundant code in LedgerToJson, Main, and ResolverAsio",
-    "body": "## High Level Overview of Change\n\nThree small cleanups with no behavior change.\n\n## Context of Change\n\n- `copyFrom` in `LedgerToJson` is only called inside `LedgerToJson.cpp`. It is now file-local and no longer declared in the header.\n- `Main.cpp` sets `config->doImport` directly from the command line flag instead of branching on it.\n- The port separator predicate in `ResolverAsio` returns the boolean expression instead of two `if` branches.\n\nTests: `xrpl.rpc.LedgerRPC` and `xrpl.rpc.LedgerData` pass. The `ResolverAsio` change was compile-checked only. clang-tidy was not run.\n\n## API Impact\n\n- [x] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n",
-    "user": "mvadari",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-11-30T20:43:19Z",
-    "merged_at": "2026-11-30T23:26:53Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8799?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `37.50000%` with `5 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8799?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_ter",
-        "created_at": "2026-11-30T20:45:59Z"
-      }
-    ],
-    "reviews_count": 7,
-    "reviews": [
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "No issues found.\n\n<!-- review-fingerprint:d680d89ac3a5f490 -->"
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues are recorded for these code simplifications.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What changed in this PR</st"
-      },
-      {
-        "user": "bthomee",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
   }
 ]
