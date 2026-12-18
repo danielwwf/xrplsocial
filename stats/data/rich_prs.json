@@ -1398,46 +1398,5 @@
         "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nAn unconditional check changes consensus validation before fixCleanup3_5_0 is enabled, rejecting otherwise-valid PermissionedDomainSet proposals wi"
       }
     ]
-  },
-  {
-    "pr_number": 8833,
-    "branch_name": "simplify_generate_matrix",
-    "title": "refactor: Simplify generate matrix",
-    "body": "<!--\nThis PR template helps you write a good pull request description.\nPlease feel free to include additional useful information even beyond what is requested below.\n\nIf your branch is on a personal fork and has a name that allows it to\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\nopening the PR. This avoids redundant test runs. Renaming\nthe branch after opening the PR will close the PR.\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\n-->\n\n## High Level Overview of Change\n\n- Simplify `build_pkg.py`: merge `check_sanitizers()` and `without_sanitizer_metadata()` into one `strip_sanitizers()`, and make `SANITIZER_VARIANTS` a variant \u2192 reported-name map\n- Merge the identical ASan and UBSan package configs in `linux.json` into one config with both sanitizers\n- Replace `image_tag` in `linux.json` with an `image` map of full `build` and `package` image names, using a `{distro}` placeholder\n- Drop `type` and `image` from `package` maps: the distro picks the format and packaging image (`debian` \u2192 DEB, `rhel` \u2192 RPM), and packaging any other distro is rejected\n- Group the `package` checks in `LinuxConfig.__post_init__` under one early return\n- Fix `_read_events` on Python 3.11, where `str in Event` raises `TypeError` (this was the mypy error)\n- `check-tools.yml`: read the full nix image from `linux.json`, and fail the step if `jq` fails\n- Update the tests, `package/README.md` and `nix/check-tools/README.md` to match\n\n<!--\nPlease include a summary of the changes.\nThis may be a direct input to the release notes.\nIf too broad, please consider splitting into multiple PRs.\nIf there is a relevant task or issue, please link it here.\n-->\n\n## Context of Change\n\n<!--\nPlease include the context of a change.\nIf a bug fix, when was the bug introduced? What was the behavior?\nIf a new feature, why was this architecture chosen? What were the alternatives?\nIf a refactor, ho",
-    "user": "mathbunnyru",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-12-04T19:59:36Z",
-    "merged_at": "2026-12-04T22:56:11Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8833?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-12-04T20:02:53Z"
-      }
-    ],
-    "reviews_count": 5,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues are recorded for the Linux CI matrix and packaging simplification.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What "
-      },
-      {
-        "user": "bthomee",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "mathbunnyru",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
   }
 ]
