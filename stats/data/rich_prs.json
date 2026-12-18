@@ -1,5 +1,41 @@
 [
   {
+    "pr_number": 8996,
+    "branch_name": "gcc_sanitizers_mold",
+    "title": "build: Link GCC sanitizer builds with mold",
+    "body": "## High Level Overview of Change\n\nLink GCC sanitizer builds with `mold`, like every other Linux build, instead of `ld.bfd`. The Nix image's C++ smoke tests link with `mold` too, and its tester stage no longer installs the sanitizer runtimes, which the binaries link statically.\n\n## Context of Change\n\n`ld.bfd` rewrites the TLS `addq x@gottpoff(%rip), %reg` into a `leaq`, which sets no flags, but GCC's UBSan null check of a `thread_local` uses the flags of that `add`. This gave Clio false null pointer reports on `xrpl::Number::kRange` (XRPLF/clio#3340). lld had the same bug (https://reviews.llvm.org/D145062); `mold` keeps the `add`.\n\nGCC sanitizer builds were kept off `mold` because their binaries exceeded its size limits. That no longer happens: all GCC sanitizer jobs link and pass.\n\nLinking is also faster. Link phase (last compile to last link) against `develop` at the same commit:\n\n| Config                           | `ld.bfd` | `mold` |\n| -------------------------------- | -------: | -----: |\n| `debian-gcc-release-amd64-ubsan` |      78s |    47s |\n| `ubuntu-gcc-debug-amd64-asan`    |      80s |    43s |\n| `ubuntu-gcc-debug-amd64-ubsan`   |     104s |    52s |\n\n## API Impact\n\nNo API impact.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+    "user": "mathbunnyru",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-17T22:01:54Z",
+    "merged_at": "2026-12-18T00:39:14Z",
+    "labels": [
+      "Trivial",
+      "Full CI"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8996?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-17T22:04:31Z"
+      }
+    ],
+    "reviews_count": 2,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nFull-size GCC sanitizer CI link and runtime results are needed to confirm that removing the mold exclusion is viable; source inspection and small s"
+      },
+      {
+        "user": "bthomee",
+        "state": "APPROVED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8942,
     "branch_name": "clang-tidy-skip-generated",
     "title": "ci: Keep clang-tidy off all generated sources",
