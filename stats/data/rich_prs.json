@@ -1179,46 +1179,5 @@
         "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe API changelog omits the pseudo-account exception for LoanBrokerCoverWithdraw, which still returns tecPSEUDO_ACCOUNT rather than tecNO_PERMISSIO"
       }
     ]
-  },
-  {
-    "pr_number": 8827,
-    "branch_name": "fix7086",
-    "title": "fix: Restore the batch write limit in BatchWriter::store",
-    "body": "PR #7086 converted the anonymous enum in nodestore/Types.h into constexpr constants. In doing so, it accidentally changed the backpressure check in BatchWriter::store from the batched write limit to the preallocation size.\n\nThis impacts callers of store(), who will now block once 256 objects land in the queue (down from the intended value of 65,536). Further downstream, the write load check in LedgerMaster::doAdvance will be true, because the largest value that getWriteLoad() returns will never exceed the threshold.\n\nThis commit restores the correct value, as it was prior to #7086.\n\n",
-    "user": "nbougalis",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-12-03T17:21:33Z",
-    "merged_at": "2026-12-09T17:31:25Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8827?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-12-03T17:23:40Z"
-      }
-    ],
-    "reviews_count": 4,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues remain for the change restoring the intended NodeStore batch-write backpressure threshold.\n\n**No open issues** \ud83c\udf89\n\n<details"
-      },
-      {
-        "user": "godexsoft",
-        "state": "APPROVED",
-        "body": ""
-      },
-      {
-        "user": "ckeshava",
-        "state": "APPROVED",
-        "body": "LGTM."
-      }
-    ]
   }
 ]
