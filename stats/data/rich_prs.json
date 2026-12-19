@@ -1,5 +1,45 @@
 [
   {
+    "pr_number": 8953,
+    "branch_name": "ckeshavabs/coa-oa-no-increase",
+    "title": "fix: Reject OutstandingAmount increase when COA changes",
+    "body": "## High Level Overview of Change\n\nWith `fixCleanup3_6_0`, `ValidConfidentialMPToken` fails if `sfOutstandingAmount` (OA) increases in a transaction that changes `sfConfidentialOutstandingAmount` (COA). The comments now describe the identity the code enforces, not per-transaction rules.\n\n## Context of Change\n\nWhen COA changes, the invariant checks `mptAmountDelta + coaDelta == outstandingDelta`. On its own, that identity would also accept an OA increase mirrored into COA or MPTAmount. For example, COA rising by X and OA rising by X balances. Only three transactions write COA: Convert raises it, ConvertBack lowers it, and ConfidentialMPTClawback lowers both COA and OA. So OA never legitimately increases when COA changes. The extra check is one comparison and adds no branching on transaction type.\n\nA separate OA check in `ValidMPTBalanceChanges` for confidential transaction types is not needed. With this check, a confidential transaction cannot increase OA. Confidential transactions also do not modify `MaximumAmount`.\n\nThe check is gated on `fixCleanup3_6_0`. Without the amendment, the invariant behaves as before.\n\n## API Impact\n\nNone.\n\n## Test Plan\n\n- New `InvariantsMPT` case: a paired COA/OA +10 under Convert and under Clawback must yield `tecINVARIANT_FAILED` with `fixCleanup3_6_0`, and `tesSUCCESS` without it. Forcing the gate on makes the pre-amendment cases fail.\n- Full `xrpld --unittest` suite: 1,314,543 tests, 0 failures. `xrpl_tests` and `xrpld_tests` pass.\n- `InvariantsMPT`, `Invariants*`, `ConfidentialTransfer`, `ConfidentialTransferExtended` and `ConfidentialMPTKeyRotation`: 12 suites, 51,393 tests, 0 failures.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n\n\n",
+    "user": "ckeshava",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-16T16:54:59Z",
+    "merged_at": "2026-12-19T01:01:27Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8953?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-16T17:00:59Z"
+      }
+    ],
+    "reviews_count": 12,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues remain for the confidential MPT invariant changes.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What changed in this "
+      },
+      {
+        "user": "yinyiqian1",
+        "state": "COMMENTED",
+        "body": ""
+      },
+      {
+        "user": "ckeshava",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8996,
     "branch_name": "gcc_sanitizers_mold",
     "title": "build: Link GCC sanitizer builds with mold",
@@ -1178,86 +1218,6 @@
         "user": "ckeshava",
         "state": "APPROVED",
         "body": "LGTM."
-      }
-    ]
-  },
-  {
-    "pr_number": 8650,
-    "branch_name": "fix/unauthorized-trustline-receive",
-    "title": "fix: Close the zero-balance exemption for unauthorized trust lines",
-    "body": "## High Level Overview of Change\n\nThe payment engine's authorization gate in `DirectIPaymentStep::check` only fires when the trust line's balance is exactly zero. A line that already carried a balance kept receiving, which is how an unauthorized position could grow. A payment crossing zero could also turn a holder into an unauthorized holder of the counterparty's issuance. Both are the mechanism behind #5450.\n\nUnder `fixCleanup3_6_0`, `DirectIPaymentStep::maxFlow` returns zero when the step would issue the source's IOU to a destination the issuer has not authorized:\n\n- A line that already holds a balance can no longer grow. The step goes dry, and the payment fails with `tecPATH_PARTIAL`. With `tfPartialPayment` it delivers what other steps allow, or fails with `tecPATH_DRY` if that is nothing.\n- A redeeming step still works, because returning the destination's own IOU needs no authorization. So an account that itself requires authorization can still redeem a foreign IOU.\n- A payment that would cross zero only moves the redeemable amount. An over-large redemption therefore fails as `tecPATH_PARTIAL`.\n\n`check` is unchanged, so no existing result code changes. Pseudo-accounts, such as an AMM account, are treated as authorized, as in `requireAuth`.\n\n## Context of Change\n\nSplit out of #8150 at reviewer request. The LPToken authorization half (formerly #8648) is tracked separately. `RequireAuth` governs holding and receiving, not sending, so a balance that already sits on an unauthorized line stays spendable and is left to freeze.\n\nFixes #5450.\n\n## API Impact\n\nUnder `fixCleanup3_6_0`, a payment that would add an issuer's IOU to an unauthorized line fails with `tecPATH_DRY` or `tecPATH_PARTIAL`. Before the amendment, such a payment succeeded whenever the line was not empty. An entry is added to `API-CHANGELOG.md`.\n\n## Test Plan\n\n`SetAuth` gains two cases, each run with and without `fixCleanup3_6_0`:\n\n- A payment crossing zero fails as `tecPATH_PARTIAL`, and a redemption wi",
-    "user": "ckeshava",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-27T20:41:55Z",
-    "merged_at": "2026-12-09T17:31:25Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8650?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-10-27T20:44:25Z"
-      }
-    ],
-    "reviews_count": 26,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nStrand construction incorrectly rejects exempt pseudo-account destinations after fixCleanup3_5_0 activates; the entire authorization block needs th"
-      },
-      {
-        "user": "depthfirst-app[bot]",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "ckeshava",
-        "state": "COMMENTED",
-        "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8872,
-    "branch_name": "ubsan_supp_gcc",
-    "title": "build: Patch GCC to support __ubsan_default_suppressions",
-    "body": "<!--\r\nThis PR template helps you write a good pull request description.\r\nPlease feel free to include additional useful information even beyond what is requested below.\r\n\r\nIf your branch is on a personal fork and has a name that allows it to\r\nrun CI build/test jobs (e.g. \"ci/foo\"), remember to rename it BEFORE\r\nopening the PR. This avoids redundant test runs. Renaming\r\nthe branch after opening the PR will close the PR.\r\nhttps://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch\r\n-->\r\n\r\n## High Level Overview of Change\r\n\r\nThis allows for shipping suppressions as part of the binary, not as separate files, and without needing to have any custom logic for the packaging.\r\n\r\n<!--\r\nPlease include a summary of the changes.\r\nThis may be a direct input to the release notes.\r\nIf too broad, please consider splitting into multiple PRs.\r\nIf there is a relevant task or issue, please link it here.\r\n-->\r\n\r\n## Context of Change\r\n\r\n<!--\r\nPlease include the context of a change.\r\nIf a bug fix, when was the bug introduced? What was the behavior?\r\nIf a new feature, why was this architecture chosen? What were the alternatives?\r\nIf a refactor, how is this better than the previous implementation?\r\n\r\nIf there is a spec or design document for this feature, please link it here.\r\n-->\r\n\r\n## API Impact\r\n\r\n<!--\r\nPlease check [x] relevant options, delete irrelevant ones.\r\n\r\n* If there is any impact to the public API methods (HTTP / WebSocket), please update https://github.com/xrplf/rippled/blob/develop/API-CHANGELOG.md\r\n  * Update API-CHANGELOG.md and add the change directly in this PR by pushing to your PR branch.\r\n* libxrpl: See https://github.com/XRPLF/rippled/blob/develop/docs/build/depend.md\r\n* Peer Protocol: See https://xrpl.org/peer-protocol.html\r\n-->\r\n\r\n- [ ] Public API: New feature (new methods and/or new fields)\r\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next a",
-    "user": "mathbunnyru",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-12-09T02:11:24Z",
-    "merged_at": "2026-12-09T16:12:26Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8872?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-12-09T02:14:25Z"
-      }
-    ],
-    "reviews_count": 14,
-    "reviews": [
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe patch still contains the misspelling \u201cOverriden,\u201d which should be corrected to \u201coverridden.\u201d\n\n<details open>\n<summary><strong>1 open issue</str"
-      },
-      {
-        "user": "bthomee",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "mathbunnyru",
-        "state": "COMMENTED",
-        "body": ""
       }
     ]
   }
