@@ -1,5 +1,45 @@
 [
   {
+    "pr_number": 9019,
+    "branch_name": "digest",
+    "title": "refactor: Wrap OpenSSL hash contexts in aligned, checked storage:",
+    "body": "Motivated by #9017, I took at a look at the hashing infrastructure.\n\nThe hashers in digest.h kept their OpenSSL context in a raw `char` array that member functions would reinterpret as the real context type. Only the size of the array was checked against the type, so nothing guaranteed it was suitably aligned.\n\nThe existing code could exhibit undefined behavior. The buffer, and with it the hasher, had an alignment of 1, so the compiler was free to place hasher instances at addresses that would not be suitably aligned for the OpenSSL context. It went unnoticed for this long because because unaligned access is tolerated on the platforms we support.\n\nThis commit:\n\n- Introduces `detail::OpaqueStorage`, which provides `std::byte` storage aligned to `std::max_align_t` and checks the size and alignment against the stored type at compile time.\n- Eliminates a dead store from every hasher constructor; before this commit, every hasher would zero-fill the buffer, only to then pass it into OpenSSL for initialization.\n- Marks the hasher constructors `noexcept`.\n- Removes `Ripemd160Hasher` from the header. Its only user was `RipeshaHasher`, which now calls OpenSSL directly from the implementation file.\n- Replaces the tag dispatch in the `BasicSha512HalfHasher` destructor with `if constexpr`.\n\nThere is no change in behavior; all digests are unchanged.",
+    "user": "nbougalis",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-20T06:14:45Z",
+    "merged_at": "2026-12-21T20:01:52Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/9019?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-20T06:17:22Z"
+      }
+    ],
+    "reviews_count": 4,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe public as<T>() method lacks return-value documentation, and h_ was moved below the public methods, both contrary to the C++ guidelines.\n\n<detai"
+      },
+      {
+        "user": "godexsoft",
+        "state": "APPROVED",
+        "body": "Looks good \ud83d\udc4d "
+      },
+      {
+        "user": "bthomee",
+        "state": "APPROVED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8953,
     "branch_name": "ckeshavabs/coa-oa-no-increase",
     "title": "fix: Reject OutstandingAmount increase when COA changes",
@@ -783,129 +823,6 @@
         "user": "bthomee",
         "state": "APPROVED",
         "body": ""
-      }
-    ]
-  },
-  {
-    "pr_number": 8889,
-    "branch_name": "mvadari/unreachable-guideline",
-    "title": "docs: Say that repeated preclaim checks in doApply are unreachable",
-    "body": "## High Level Overview of Change\n\nAdds one bullet to the Contracts section of `docs/cpp/guidelines.md`. A check in `doApply` or a helper that only repeats a check that `preclaim` or the caller already made is unreachable. It gets `UNREACHABLE` and the error return, not a log-and-return.\n\n## Context of Change\n\nReviewers asked for `UNREACHABLE` in place of a log and `tecINTERNAL` on repeated checks four times in the AMMEntry refactor stack (#8425, #8859). The existing rule, \"mark all unreachable code with `UNREACHABLE`\", covers this only by inference.\n\n#8886 changes the `UNREACHABLE` macro for code coverage. It does not touch this file.\n\n## API Impact\n\n- [ ] Public API: New feature (new methods and/or new fields)\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\n- [ ] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n- [ ] Peer protocol change (must be backward compatible or bump the peer protocol version)\n\nNone of these apply. This is a documentation change.\n",
-    "user": "mvadari",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-12-09T23:53:50Z",
-    "merged_at": "2026-12-10T06:02:47Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8889?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-12-10T04:57:37Z"
-      }
-    ],
-    "reviews_count": 5,
-    "reviews": [
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "No issues found.\n\n<!-- review-fingerprint:5f609a7ec2a61829 -->"
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe guideline must be restricted to checks with unchanged inputs or state, since a repeated funding check can legitimately fail after fees, causing"
-      },
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "No issues found.\n\n<!-- review-fingerprint:17c3e5cf731408ea -->"
-      }
-    ]
-  },
-  {
-    "pr_number": 8884,
-    "branch_name": "build_sanitizer_packages",
-    "title": "build: Package sanitizer builds",
-    "body": "## High Level Overview of Change\n\nThanks to #8864 and #8872, sanitizer builds can now be packaged simply.\n\n- Every executable gets each active sanitizer's options and suppressions compiled in via the runtime's `__*_default_options()` / `__*_default_suppressions()` hooks (`cmake/SanitizerHooks.cpp.in`), for both GCC and clang. `*SAN_OPTIONS` still overrides them.\n- An installed sanitizer package therefore needs no shipped files and no environment.\n- `\"publish\": false` is removed: the clang ASan and UBSan packages are built and published with the plain ones (push and tag). The TSan package is built on schedule and manual runs, which don't publish.\n- CI no longer sets `ASAN/LSAN/UBSAN_OPTIONS`, so it tests exactly what ships. Only TSan keeps CI-only `exitcode=0:abort_on_error=1`.\n- The package install test fails if `xrpld --version` prints a sanitizer report.\n\n## Context of Change\n\nSupersedes #8802 with a simpler approach: suppressions are compiled in, not installed under a configure-time path, and GCC packages need no runtime dependencies since #8864 links a single sanitizer runtime statically.\n\n## API Impact\n\nNone.\n",
-    "user": "mathbunnyru",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-12-09T19:08:08Z",
-    "merged_at": "2026-12-10T00:43:09Z",
-    "labels": [
-      "Ready to merge",
-      "Full CI"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8884?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-12-09T19:10:38Z"
-      }
-    ],
-    "reviews_count": 8,
-    "reviews": [
-      {
-        "user": "godexsoft",
-        "state": "APPROVED",
-        "body": ":rage1: "
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nGCC sanitizer configurations fail for exported Conan sources and embedded builds, while older GCC runtimes and dependency build tools lose UBSan su"
-      },
-      {
-        "user": "bthomee",
-        "state": "APPROVED",
-        "body": "Looks good but please take a look at the Copilot comments."
-      }
-    ]
-  },
-  {
-    "pr_number": 8887,
-    "branch_name": "mvadari/api-changelog-backfill",
-    "title": "docs: Add missing API changelog entries and PR links",
-    "body": "## High Level Overview of Change\n\nAdds the API changelog entries that were missing for PRs merged since June 2026: `ledger` `ctid`, the Smart Escrow fee fields, `transaction_proposal` in `ledger_entry` and `account_objects`, `Sponsorship` support, marker and `book_offers` fixes, and `simulate` and `amm_info` validation. Also adds PR links to six existing entries that had none.\n\n### Context of Change\n\nI compared the PRs merged to `develop` since Jun 9 against `API-CHANGELOG.md` and added entries for the ones that change RPC behavior. Each entry sits in the release whose branch first contains the PR. I skipped PRs with no visible API change.\n\nSome older entries still have no link. They came from private-repo commits that have no public PR.\n\n### API Impact\n\n- [ ] Public API: New feature (new methods and/or new fields)\n- [ ] Public API: Breaking change (in general, breaking changes should only impact the next api_version)\n- [ ] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n- [ ] Peer protocol change (must be backward compatible or bump the peer protocol version)\n\nDocumentation only.\n\n### Test plan\n\n`npx prettier --check API-CHANGELOG.md` passes. No code changes. AI assisted in drafting the entries.\n",
-    "user": "mvadari",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-12-09T22:12:35Z",
-    "merged_at": "2026-12-09T23:40:32Z",
-    "labels": [
-      "Ready to merge",
-      "Trivial"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8887?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-12-09T22:31:02Z"
-      }
-    ],
-    "reviews_count": 5,
-    "reviews": [
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "CHANGES_REQUESTED",
-        "body": "Found 1 blocking issue \u2014 see inline.\n\n<!-- review-fingerprint:f110c789da3bec4e -->"
-      },
-      {
-        "user": "bthomee",
-        "state": "APPROVED",
-        "body": ""
-      },
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "No issues found.\n\n<!-- review-fingerprint:449aee5e9c393fde -->"
       }
     ]
   }
