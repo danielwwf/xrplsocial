@@ -1129,55 +1129,5 @@
         "body": ""
       }
     ]
-  },
-  {
-    "pr_number": 8866,
-    "branch_name": "tapanito/sav-3.5.1-third-party-withdraw",
-    "title": "fix: Refuse third-party withdrawal destinations",
-    "body": "## High Level Overview of Change\n\nWith `fixLendingProtocolV1_2` enabled, `VaultWithdraw` and `LoanBrokerCoverWithdraw` return `tecNO_PERMISSION` when `Destination` is neither the submitter nor the asset's issuer. XRP has no issuer account, so an XRP payout can go only to the submitter. An issuer that holds vault shares or broker cover can withdraw only to itself. The check runs in preclaim right after the vault and asset are loaded, before the credential, authorization, freeze and domain checks. Preflight is unchanged.\n\nResult codes that change under the amendment:\n- A nonexistent destination returns `tecNO_PERMISSION` instead of `tecNO_DST`.\n- A pseudo-account destination returns `tecNO_PERMISSION` from `VaultWithdraw` but `tecPSEUDO_ACCOUNT` from `LoanBrokerCoverWithdraw`, whose ungated pseudo-account check runs first.\n- A refused third-party attempt no longer deletes the submitter's expired credential.\n\nA payout to the issuer still works when the submitter is frozen, no longer authorized, holds nothing of the asset, or has lost access to a private vault. Self-withdrawal is unchanged.\n\n## Context of Change\n\nWith `fixLendingProtocolV1_2` enabled, this replaces the transfer fee that #8267 charges on third-party withdrawals: such withdrawals are refused, so no withdrawal pays a transfer fee. With the amendment disabled, behaviour is unchanged, including that fee when `fixCleanup3_5_0` is enabled.\n\nTwo follow-up commits remove code this makes unreachable under the amendment: the submitter authorization checks added for `fixLendingProtocolV1_2`, and the `fixLendingProtocolV1_2` fee arm of the vault withdrawal invariant. Under the amendment the invariant now requires the destination to receive the full vault outflow. A last commit simplifies the tests (see Test Plan).\n\nSpec changes needed:\n- XLS-65 `VaultWithdraw`: with `fixLendingProtocolV1_2`, `Destination` must be the submitter or the asset issuer, otherwise `tecNO_PERMISSION`; an XRP vault pays out only to the submi",
-    "user": "Tapanito",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-12-08T18:54:07Z",
-    "merged_at": "2026-12-09T17:33:23Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 3,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8866?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-12-08T18:57:47Z"
-      },
-      {
-        "user": "Tapanito",
-        "body": "@xrplf-bot",
-        "created_at": "2026-12-09T09:15:43Z"
-      },
-      {
-        "user": "Tapanito",
-        "body": "@xrplf-bot ",
-        "created_at": "2026-12-09T16:43:12Z"
-      }
-    ],
-    "reviews_count": 11,
-    "reviews": [
-      {
-        "user": "tyalymov",
-        "state": "DISMISSED",
-        "body": ""
-      },
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "No issues found.\n\n<!-- review-fingerprint:efad6f5a7f01bffe -->"
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe API changelog omits the pseudo-account exception for LoanBrokerCoverWithdraw, which still returns tecPSEUDO_ACCOUNT rather than tecNO_PERMISSIO"
-      }
-    ]
   }
 ]
