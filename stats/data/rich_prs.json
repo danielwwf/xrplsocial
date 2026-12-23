@@ -1,5 +1,101 @@
 [
   {
+    "pr_number": 8668,
+    "branch_name": "thanks-howard-hinnant",
+    "title": "refactor: Remove the dependency on Howard Hinnant's 'date' library",
+    "body": "## High Level Overview of Change\n\nReplaces the remaining uses of the `date` library with the C++20 `<chrono>` facilities that now cover them, and gives `NetClock` the epoch and `system_clock` conversions that every caller had been reimplementing by hand.\n## Context of Change\n\n`date` was the pre-C++20 shim for calendars and formatting. The project builds as C++23 on toolchains where `std::format` for chrono types, calendar types and their stream operators are all available, so the dependency was only still there by inertia. Along the way, three things worth knowing:\n\n- **`std::chrono::clock_cast` is not used**, although `to_sys`/`from_sys` follow its protocol. libc++ (Apple Clang) does not implement it yet, so call sites invoke the functions directly. `std::chrono::parse` is also missing from libc++ for the same reason, which is why `ValidatorSite_test` reads the timestamp back with `std::get_time` and does chrono arithmetic.\n- **`from_sys` throws `std::domain_error`** for a `system_clock` time point outside what network time can represent (before 2000-01-01 or after 2136-02-07). The old `TimeKeeper::adjust` wrapped silently, which is dangerous; the only runtime caller is `TimeKeeper::now()`, so the observable difference is a host clock set outside that range now fails loudly instead of feeding a wrapped value into consensus.\n- **`OracleSet::preclaim` is not a transaction-processing change.** The `LastUpdateTime` window check now runs in signed `sys_seconds` instead of unsigned `NetClock` counts, which removes the hand-written wraparound guards, but the sequence of checks and the result code each yields are identical \u2014 including the `tecINTERNAL` branch for a close time within `kMaxLastUpdateTimeDelta` of the epoch.\n\nOutput of every existing format is byte-for-byte what `date::format` produced. That includes the sub-second zeros `to_string(NetClock::time_point)` has always printed (`2026-Mar-07 09:04:05.000000000 UTC`), which `server_info` exposes in `validator_list.",
+    "user": "nbougalis",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-11-02T19:59:17Z",
+    "merged_at": "2026-12-23T17:39:59Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 15,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8668?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `88.57143%` with `4 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/xrpld/pull/8668?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XR",
+        "created_at": "2026-11-02T20:01:46Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "@xrplf-bot: review please.",
+        "created_at": "2026-11-06T19:13:57Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "@xrplf-bot: review please.",
+        "created_at": "2026-11-08T17:02:51Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "@godexsoft: I addressed (almost) all your comments. I'd appreciate a re-review when you get a chance.",
+        "created_at": "2026-11-19T18:31:01Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-12-09T17:35:58Z"
+      }
+    ],
+    "reviews_count": 30,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe clock conversion can overflow before its range check, causing undefined behavior instead of the documented exception, and the changed auction-s"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe duration constraint permits inputs that cause undefined behavior during conversion instead of the promised std::domain_error, requiring checked"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udd35 Needs a closer look\n\nAccepted rational duration periods can cause signed overflow when flooring to seconds before the range check, requiring an overflow-safe conversion"
+      }
+    ]
+  },
+  {
+    "pr_number": 9042,
+    "branch_name": "bthomee/xrpl-rpc-spec-boost-1.93",
+    "title": "build: Use the xrpl-rpc-spec recipe that requires Boost 1.93.0",
+    "body": "## High Level Overview of Change\n\nThis change updates `conan.lock` to the new revision of `xrpl-rpc-spec/0.1.30`, which requires Boost 1.93.0 instead of 1.91.0.\n\n## Context of Change\n\nxrpld uses Boost 1.93.0 since #9039. The old `xrpl-rpc-spec` revision required Boost 1.91.0, so the lockfile had the override `\"boost/1.91.0\": [\"boost/1.93.0#...\"]`. XRPLF/conan-center-index#132 changes the recipe to require Boost 1.93.0, and the new revision `2d858ef68af15798ca8b8cb747f9dcc3` is on the `xrplf` remote.\n\nThe lockfile comes from `./conan/lockfile/regenerate.sh`. The timestamps of packages whose revisions did not change stay as they were. The changes are:\n\n- `xrpl-rpc-spec/0.1.30` has the revision `2d858ef68af15798ca8b8cb747f9dcc3`.\n- The `boost/1.91.0` entry is gone from `overrides`.\n- Conan adds the entry `\"boost/1.93.0#0b839c0b3cbfde6feda68e2f135a2c8d\": [null, \"boost/1.93.0#0b839c0b3cbfde6feda68e2f135a2c8d\"]` to `overrides`. The reason is that `conanfile.py` forces `boost/1.93.0`, and `xrpl-rpc-spec` now requires that same version. The Boost version and revision do not change.\n\n## Test Plan\n\n- `conan install` with the new lockfile resolves `xrpl-rpc-spec/0.1.30#2d858ef6` from `xrplf`, and the same Boost package (`boost/1.93.0#0b839c0b`, package `77c4c906`) as before.\n- `xrpl-rpc-spec` is header-only, and the new revision changes only the Boost requirement of the recipe. The headers are the same, so the build inputs do not change. CI builds all platforms.\n",
+    "user": "bthomee",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-23T14:34:23Z",
+    "merged_at": "2026-12-23T16:08:05Z",
+    "labels": [
+      "Ready to merge",
+      "Trivial"
+    ],
+    "comments_count": 1,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/9042?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-23T14:37:21Z"
+      }
+    ],
+    "reviews_count": 2,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "Copilot wasn't able to review any files in this pull request. Check if the **Files changed** in this pull request are included in [default exclusions](https://docs.github.com/en/copilot/reference/revi"
+      },
+      {
+        "user": "mathbunnyru",
+        "state": "APPROVED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 9019,
     "branch_name": "digest",
     "title": "refactor: Wrap OpenSSL hash contexts in aligned, checked storage:",
@@ -572,106 +668,6 @@
         "user": "copilot-pull-request-reviewer[bot]",
         "state": "COMMENTED",
         "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo active review issues were identified for the CI action updates and Conan remote initialization change.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summar"
-      }
-    ]
-  },
-  {
-    "pr_number": 8549,
-    "branch_name": "chore/update-naming-typedefs-without-concept",
-    "title": "chore: Remove most snake_case typedefs",
-    "body": "## High Level Overview of Change\n\nIn #8177 we have setup allowlist for typedefs in snake_case due to them being required by std/boost concepts.\nHowever, it can be done better and multiple cases could be removed because they were actually required by our own code which we can change. \nIn this PR we minimize the surface down to the actual required list. We also remove all the .clang-tidy excludes and overrides in favor of NOLINTs where snake_case must be preserved. This means that by default now we can't add more snake_case without NOLINTs.\n\n## API Impact\n\n- [x] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n\nOnly one line change needed in Clio: `xrpl::sha256_hasher::result_type` needs update\n",
-    "user": "godexsoft",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-10-09T15:59:14Z",
-    "merged_at": "2026-12-10T22:38:08Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 15,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8549?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `97.90837%` with `21 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/rippled/pull/8549?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_te",
-        "created_at": "2026-10-09T16:13:56Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-09T17:14:20Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-09T17:33:20Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
-        "created_at": "2026-10-12T13:04:50Z"
-      },
-      {
-        "user": "github-actions[bot]",
-        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
-        "created_at": "2026-10-12T13:45:27Z"
-      }
-    ],
-    "reviews_count": 16,
-    "reviews": [
-      {
-        "user": "mathbunnyru",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "godexsoft",
-        "state": "COMMENTED",
-        "body": ""
-      },
-      {
-        "user": "copilot-pull-request-reviewer[bot]",
-        "state": "COMMENTED",
-        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\n`MaybeConstT` still references the removed `type` member, causing its instantiations to fail compilation.\n\n<details open>\n<summary><strong>1 open f"
-      }
-    ]
-  },
-  {
-    "pr_number": 8905,
-    "branch_name": "gregtatcam/FN390-loanset-frozen-broker-cover",
-    "title": "fix: Check broker freeze in LoanSet",
-    "body": "## High Level Overview of Change\n\nUnder `fixLendingProtocolV1_2`, `LoanSet` fails with `tecFROZEN` when the broker pseudo-account or the broker owner is frozen for the loan asset, not only when it is deep frozen.\n\n## Context of Change\n\n`LoanSet` already rejected a frozen Vault pseudo-account and a frozen borrower, but checked only a deep freeze on the broker pseudo-account and the broker owner. Every party to a new loan should be unfrozen, so both broker checks now use `checkFrozen` when the amendment is enabled. Without the amendment the behavior is unchanged.\n\nMPT is not affected: a locked broker pseudo-account or owner already got `tecLOCKED`.\n\n## API Impact\n\n- [x] `libxrpl` change (any change that may affect `libxrpl` or dependents of `libxrpl`)\n\n## Test Plan\n\n`testLoanSetFrozenBroker` in `LoanCoverFreezeAuth_test.cpp` runs `LoanSet` with a regular freeze, a deep freeze and an MPT lock on the broker pseudo-account and on the broker owner, with and without `fixLendingProtocolV1_2`.",
-    "user": "gregtatcam",
-    "state": "closed",
-    "merged": true,
-    "created_at": "2026-12-10T11:36:15Z",
-    "merged_at": "2026-12-10T20:58:52Z",
-    "labels": [
-      "Ready to merge"
-    ],
-    "comments_count": 1,
-    "comments": [
-      {
-        "user": "codecov[bot]",
-        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/rippled/pull/8905?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
-        "created_at": "2026-12-10T11:39:07Z"
-      }
-    ],
-    "reviews_count": 4,
-    "reviews": [
-      {
-        "user": "ripple-ai-reviewer[bot]",
-        "state": "APPROVED",
-        "body": "No issues found.\n\n<!-- review-fingerprint:02562c6643b59a21 -->"
-      },
-      {
-        "user": "Tapanito",
-        "state": "APPROVED",
-        "body": ""
-      },
-      {
-        "user": "tyalymov",
-        "state": "APPROVED",
-        "body": "LGTM"
       }
     ]
   }
