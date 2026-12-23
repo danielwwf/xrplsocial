@@ -1,5 +1,220 @@
 [
   {
+    "pr_number": 8918,
+    "branch_name": "st-ctid",
+    "title": "fix: Simplify the CTID helpers",
+    "body": "## High Level Overview of Change\n\n`decodeCTID` was a template that inspected the type of its argument; for text it made a copy, matched it against a Boost regex and parsed it with a call to `std::stoull` inside a `try` block. This commit introduces two separate overloads: one is `constexpr` and takes any integer type except `bool` and the character types; the other takes a `std::string_view` and uses `std::from_chars`. Both return `std::optional<CTID>`, where `CTID` is a struct which names the ledger sequence, transaction index, and network ID.\n\n`encodeCTID` uses `std::format` in place of `std::stringstream` and also accepts a `CTID` directly. It is no longer `noexcept`, since formatting can throw.\n\nThe values that are produced, and the text that is accepted, are unchanged. Two things differ for other arguments:\n\n- A negative integer is no longer a CTID. It used to be converted to `std::uint64_t` and decoded, so one whose bits carried the marker was accepted. It now yields `std::nullopt`.\n- An argument of an unsupported type now produces a compile error, where it used to yield `std::nullopt`.\n\n## Context of Change\n\nThe `tx` handler is updated to match and corrects two edge cases:\n\n- Given a CTID and a ledger range, the handler replaced the range with a new one, running from the CTID's ledger sequence to its transaction index. It is now the single ledger named in the CTID. The range only feeds `searched_all`, when the transaction is in the ledger but not in the SQL database.\n- The handler would check for the CTID limits itself, more strictly than `encodeCTID` does, and so omitted the CTID for network 65535 and for the last ledger sequence a CTID can hold. The handler now delegates error checking to `encodeCTID`. The omission was visible at API version 2; at API version 1 the transaction's own JSON usually carried the CTID anyway.\n\nThe `tx` handler also uses `TxMeta::getIndex` to read the transaction index instead of building a copy of the entire metadata twice.\n\nBoth",
+    "user": "nbougalis",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-13T20:41:14Z",
+    "merged_at": "2026-12-23T22:18:22Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 6,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8918?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-13T20:43:38Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "Fixed the commit message typos and the title (as well as the PR review here) and added the tests requested. I believe all your comments have been resolved @bthomee.",
+        "created_at": "2026-12-23T03:50:29Z"
+      },
+      {
+        "user": "bthomee",
+        "body": "btw, one sentence in the PR description is stale after the last commit. It says that a negative integer \"now yields `std::nullopt`, or a compile error if the call is evaluated at compile time\". The compile error came from the `consteval` constructor of `Value`, which is gone. The template now returns `std::nullopt` at compile time too.\n\nSuggested replacement:\n\n> A negative integer is no longer a CTID. It used to be converted to `std::uint64_t` and decoded, so one whose bits carried the marker wa",
+        "created_at": "2026-12-23T13:51:35Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "> btw, one sentence in the PR description is stale after the last commit. It says that a negative integer \"now yields `std::nullopt`, or a compile error if the call is evaluated at compile time\". The compile error came from the `consteval` constructor of `Value`, which is gone. The template now returns `std::nullopt` at compile time too.\n> \n> Suggested replacement:\n> \n> > A negative integer is no longer a CTID. It used to be converted to `std::uint64_t` and decoded, so one whose bits carried the",
+        "created_at": "2026-12-23T16:28:49Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-12-23T17:46:34Z"
+      }
+    ],
+    "reviews_count": 6,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe CTID overload still accepts unsupported floating-point inputs, and regression coverage does not exercise the missing SQL transaction scenario n"
+      },
+      {
+        "user": "nbougalis",
+        "state": "COMMENTED",
+        "body": ""
+      },
+      {
+        "user": "bthomee",
+        "state": "COMMENTED",
+        "body": "The change is correct as far as I can tell. I built this branch and ran `xrpl.rpc.Transaction` and `xrpl.rpc.LedgerRPC`; both pass.\r\n\r\nNot tied to a line:\r\n\r\n- The PR description still says that the n"
+      }
+    ]
+  },
+  {
+    "pr_number": 8699,
+    "branch_name": "misc-cleanups",
+    "title": "refactor: Remove shared_ptr-keyed containers from NetworkOPs and OverlayImpl",
+    "body": "## High Level Overview of Change\n\nRemoves the two containers in `NetworkOPs` and `OverlayImpl` that were keyed on a `std::shared_ptr` address, along with the cleanup that fell out of doing so.\n\n- **NetworkOPs**: the per-transaction notify sets in `pubAccountTransaction`, `pubProposedAccountTransaction` and `pubMPTTransaction` were `HashSet<InfoSub::Pointer>`, deduplicating subscribers by address. They are now `HashMap<std::uint64_t, InfoSub::Pointer>`, keyed on the `InfoSub` sequence number, as every other subscriber map in the file already is.\n- **InfoSub**: `assignId()` is removed. Sequence numbers now come from a `static inline std::atomic<std::uint64_t>`, which fixes the old narrowing of the 64-bit counter through an `int` return type. `seq_` is now `const`. The two constructors are merged into one with a defaulted `Consumer`. `~InfoSub` replaces the `safeUnsub` helper with a local lambda that names the failing step in its log message.\n- **OverlayImpl**: the `peers_` map (PeerFinder slot \u2192 `PeerImp`) is removed, along with `OverlayImpl::remove(slot)` and its call in `~PeerImp`.\n- **PeerFinder**: `Manager::buildEndpointsForPeers()` is replaced by `beginBroadcast()` and `buildEndpointsForPeer(slot)`. `OverlayImpl::sendEndpoints` asks whether a round is due and, if so, visits its active peers with `forEach` and requests the endpoints for each one. No slot \u2192 peer lookup is needed any more.\n- **PeerImp**: `sendEndpoints` is no longer a template; it takes a `std::vector<peer_finder::Endpoint> const&`, lives in the `.cpp`, and does not send an empty message.\n- **Logic.h**: the local `beast::Journal journal` in several functions is renamed to `wj`, so that it no longer shadows the member it is constructed from.\n\n### Context of Change\n\nBoth containers hashed a `std::shared_ptr` by the address it holds. That is a legitimate identity for a process-local container, but in both cases a better option was available. Removing these two uses means nothing in the tree hashes a `s",
+    "user": "nbougalis",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-11-06T18:32:40Z",
+    "merged_at": "2026-12-23T21:55:59Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 5,
+    "comments": [
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8699?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `87.75510%` with `12 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/xrpld/pull/8699?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=X",
+        "created_at": "2026-11-06T18:35:28Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "All conflicts have been resolved. Assigned reviewers can now start or resume their review.",
+        "created_at": "2026-12-09T18:00:34Z"
+      },
+      {
+        "user": "github-actions[bot]",
+        "body": "This PR has conflicts, please resolve them in order for the PR to be reviewed.",
+        "created_at": "2026-12-10T22:42:46Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "Rebased... ",
+        "created_at": "2026-12-12T01:00:21Z"
+      },
+      {
+        "user": "nbougalis",
+        "body": "@pratikmankawde: I made changes to address some of your concerns, which I think leave the code in a better position. Please review and, if the concerns are address, mark your comments resolved. Thanks!",
+        "created_at": "2026-12-18T19:48:53Z"
+      }
+    ],
+    "reviews_count": 23,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nReplacing the one-argument InfoSub constructor with a defaulted two-argument constructor breaks binary compatibility, causing previously compiled d"
+      },
+      {
+        "user": "nbougalis",
+        "state": "COMMENTED",
+        "body": ""
+      },
+      {
+        "user": "pratikmankawde",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
+    "pr_number": 8923,
+    "branch_name": "tapanito/sav-3.5.1-fee-defer",
+    "title": "fix: Take an instalment's management fee only after its scheduled principal",
+    "body": "## High Level Overview of Change\n\nUnder `fixLendingProtocolV1_2`, a regular loan instalment pays its management fee only from what is left after the principal the schedule asks for. The rest of the fee stays in `ManagementFeeOutstanding`; later instalments pay what is owed above their target, and the final payment clears it.\n\n## Context of Change\n\nWhen an instalment's interest part rounded to 0, `computeScheduledPaymentComponents` capped the principal part at the instalment minus the fee, so the fee came out of principal. The same loan under a broker with a 10% fee then owed 872 of principal after 7 instalments, against 871 under a broker with no fee, and its payoff cost the borrower 1 more.\n\nCommits:\n\n1. Name the scheduled principal part (no change in behaviour).\n2. Limit the fee part to `max(0, value - scheduledPrincipal)`. The round-up of the fee target, the guard that keeps principal while an instalment is due, and all asserts are unchanged. The function only runs under `fixLendingProtocolV1_2`, so no new gate is needed.\n3. Compute the scheduled principal once (no change in behaviour: when the fee part is smaller than scheduled, the cap `value - fee` already gives the same principal part).\n4. Tests.\n5. API changelog.\n\nThe fee rate no longer raises `PrincipalOutstanding`. A fee left owed is lost to the broker if the loan defaults or is paid off early, and an overpayment can cut it. The vault's share is never affected. A full payment charges the fee on the payoff interest, as before.\n\n## API Impact\n\n- `LoanPay` behaviour change under `fixLendingProtocolV1_2` (API-CHANGELOG.md entry amended). No new result codes.\n\n## Test Plan\n\nNew `LoanPayFixedPrecision` cases, all of which fail on the base and pass with the fix:\n\n- \"The management fee rate does not raise PrincipalOutstanding\": the 7th instalment pays 67 of principal and no fee, as on the fee-free loan (871 owed on both).\n- \"A management fee left owed is paid by the end of the schedule\": the whole schedule, with t",
+    "user": "Tapanito",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-14T12:32:37Z",
+    "merged_at": "2026-12-23T19:39:07Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 2,
+    "comments": [
+      {
+        "user": "Tapanito",
+        "body": "@xrplf-bot please review",
+        "created_at": "2026-12-14T12:32:43Z"
+      },
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8923?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:x: Patch coverage is `80.00000%` with `2 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/XRPLF/xrpld/pull/8923?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XR",
+        "created_at": "2026-12-14T12:35:21Z"
+      }
+    ],
+    "reviews_count": 4,
+    "reviews": [
+      {
+        "user": "ripple-ai-reviewer[bot]",
+        "state": "APPROVED",
+        "body": "No issues found.\n\n<!-- review-fingerprint:09095c3bd9aa3e45 -->"
+      },
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe2 Approval recommended\n\nNo actionable issues were found in the reviewed changes.\n\n**No open issues** \ud83c\udf89\n\n<details>\n<summary><strong>What changed in this PR</strong></summa"
+      },
+      {
+        "user": "gregtatcam",
+        "state": "APPROVED",
+        "body": "LGTM"
+      }
+    ]
+  },
+  {
+    "pr_number": 8937,
+    "branch_name": "tapanito/sav-3.5.1-vault-create-deposit-checks",
+    "title": "fix: Validate the VaultCreate asset and the XRP VaultDeposit reserve",
+    "body": "## High Level Overview of Change\n\nTwo vault validation fixes under `fixLendingProtocolV1_2`. `VaultCreate` rejects an IOU asset with the currency code `XRP`. A first `VaultDeposit` into an XRP vault must leave the reserve for the share `MPToken` it creates.\n\n## Context of Change\n\n1. `fix: Reject a VaultCreate asset with the currency code XRP`\n   - `VaultCreate::preflight` never checked the asset.\n   - The JSON parser refuses an IOU whose currency is `badCurrency()`, but a signed binary transaction gets through, because deserializing an `STIssue` only checks that the issue is consistent. The vault and its pseudo-account trust line were created.\n   - Under the amendment, preflight checks the asset with `validAsset()` and returns `temBAD_CURRENCY`, as `TrustSet` and `EscrowCreate` do. Any other invalid asset returns `temMALFORMED`, but deserialization already rejects those, so that branch is excluded from coverage.\n   - No other vault or lending transaction takes its asset from the transaction; they all read it from the vault.\n\n2. `fix: Count the share MPToken reserve on a first XRP VaultDeposit`\n   - Preclaim checked funds with `accountHolds`, which for XRP is the balance minus the reserve at the current owner count.\n   - doApply created the share `MPToken` with `authorizeMPToken`, which checks the reserve against the balance before the deposit. A deposit of everything above the current reserve therefore succeeded and left the depositor one reserve increment below its new reserve.\n   - Under the amendment, when the vault asset is XRP and the depositor has no share `MPToken`, preclaim checks the amount against `xrpLiquid` with one more owned object and returns `tecINSUFFICIENT_RESERVE` otherwise.\n   - This covers both places that create the `MPToken`: doApply, and `enforceMPTokenAuthorization` for a private vault.\n   - As in the existing funds check, the fee is not counted.\n   - There is no exemption for accounts that own fewer than two objects, unlike `MPTokenAuthoriz",
+    "user": "Tapanito",
+    "state": "closed",
+    "merged": true,
+    "created_at": "2026-12-15T10:31:20Z",
+    "merged_at": "2026-12-23T18:56:37Z",
+    "labels": [
+      "Ready to merge"
+    ],
+    "comments_count": 3,
+    "comments": [
+      {
+        "user": "Tapanito",
+        "body": "@xrplf-bot please review",
+        "created_at": "2026-12-15T10:31:27Z"
+      },
+      {
+        "user": "codecov[bot]",
+        "body": "## [Codecov](https://app.codecov.io/gh/XRPLF/xrpld/pull/8937?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=XRPLF) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+        "created_at": "2026-12-15T10:33:12Z"
+      },
+      {
+        "user": "Tapanito",
+        "body": "@xrplf-bot please review",
+        "created_at": "2026-12-15T14:54:07Z"
+      }
+    ],
+    "reviews_count": 10,
+    "reviews": [
+      {
+        "user": "copilot-pull-request-reviewer[bot]",
+        "state": "COMMENTED",
+        "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe reserve check ignores reserve released by consuming an unsponsored Ticket, incorrectly rejecting valid first XRP deposits; it needs corrected a"
+      },
+      {
+        "user": "gregtatcam",
+        "state": "DISMISSED",
+        "body": "LGTM. One optional test nit inline."
+      },
+      {
+        "user": "Tapanito",
+        "state": "COMMENTED",
+        "body": ""
+      }
+    ]
+  },
+  {
     "pr_number": 8668,
     "branch_name": "thanks-howard-hinnant",
     "title": "refactor: Remove the dependency on Howard Hinnant's 'date' library",
